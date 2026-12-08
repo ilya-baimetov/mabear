@@ -2,6 +2,7 @@ name = "mabear-storybook"
 main = "worker/bridge.ts"
 compatibility_date = "2026-11-05"
 compatibility_flags = ["nodejs_compat"]
+preview_urls = false
 
 [assets]
 directory = "./dist"
