@@ -1,6 +1,6 @@
 # MaBear — Storybook edition
 
-Live: https://mabear-storybook.ilya-baimetov.workers.dev — same demo password as the original.
+Live: https://mabear-storybook.ilya-baimetov.workers.dev (demo password required).
 
 Current release: **22 November 2026**, Worker version `eba1d7c0-5b93-46df-8e07-84fa2b22178d`, release source commit `884b620`. Masha can carry an individually identified carrot from the garden into a bowl; Bear retrieves that same carrot and deposits it in the pot. She can also place a ball on the bench, nudge it off and retrieve it at its physical landing. Physics preparation runs in a Worker while timestamp-based playback, seeking and edits remain deterministic. Unsupported stories, hugs and shoulder rides retain animation fallback; existing door, cupboard and garden interactions remain available. See the [recordings and validation](docs/kitchen-bench/REPORT.md), [deployment record](docs/kitchen-bench/deployment/deployment.json), and [repository contents](docs/REPOSITORY.md).
 
@@ -44,7 +44,7 @@ npm run build
 npm run deploy
 ```
 
-`wrangler.toml` deploys **mabear-storybook**, a separate Worker with its own static build and expanded AI director. Its service binding uses the existing **mabear** Worker for the password gate, so the demo password stays the same. The new Worker has its own `ANTHROPIC_API_KEY` secret; configure it with `npx wrangler secret put ANTHROPIC_API_KEY` when setting up a new environment. The original deployment is not modified. All app assets require authentication, and responses are marked noindex. Authentication depends on the original service remaining available.
+`wrangler.toml` deploys **mabear-storybook** with the app, demo sign-in, AI director, and speech generation. Configure `DEMO_PASSWORD`, `SESSION_SECRET`, `ANTHROPIC_API_KEY`, and `FAL_KEY` as Worker secrets. Changing either sign-in secret expires existing sessions. The Worker requires authentication for app assets and marks responses noindex. The `MashaSpeech` Durable Object keeps the speech cache and generation allowance.
 
 ## What changed
 

@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { DurableObjectNamespace, DurableObjectState } from "@cloudflare/workers-types";
 import { MashaSpeech } from "../../worker/speech";
 import bridge from "../../worker/bridge";
+import { signSession } from "../../worker/auth";
 import trialWorker from "../../worker/trial";
 import { handleDirect, runDirector, setRefusalFallbackEnabled, setStrictEnums } from "../../worker/direct";
 import { resetRateLimits } from "../../worker/rateLimit";
@@ -158,7 +159,6 @@ describe("architecture hardening: worker bridge, rateLimit & trial", () => {
   it("adds security headers to trial /api/health, omits Secure cookie over http, returns JSON 503 on /api/ error, and limits POST /api/speech", async () => {
     const health = await trialWorker.fetch(new Request("https://trial.example/api/health"), {
       ASSETS: { fetch: vi.fn() },
-      STORY_SERVICE: { fetch: vi.fn() },
     });
     expect(health.status).toBe(200);
     expect(health.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
@@ -168,18 +168,20 @@ describe("architecture hardening: worker bridge, rateLimit & trial", () => {
 
     const httpLogin = await bridge.fetch(new Request("http://localhost:8787/login?next=voice"), {
       ASSETS: { fetch: vi.fn() },
-      STORY_SERVICE: { fetch: async () => new Response("login") },
     });
     expect(httpLogin.headers.get("set-cookie")).toContain("mb_audition_return=1");
     expect(httpLogin.headers.get("set-cookie")).not.toContain("Secure");
 
-    const apiFail = await bridge.fetch(new Request(`${ORIGIN}/api/speech`), {
+    const auth = { DEMO_PASSWORD: "speech-test-only", SESSION_SECRET: "test-signing-key" };
+    const cookie = "mb_session=" + await signSession(auth);
+    const failingSpeech = {
+      idFromName: () => ({}),
+      get: () => ({ fetch: async () => { throw new Error("unavailable"); } }),
+    } as unknown as DurableObjectNamespace;
+    const apiFail = await bridge.fetch(new Request(`${ORIGIN}/api/speech`, { headers: { cookie } }), {
+      ...auth,
       ASSETS: { fetch: vi.fn() },
-      STORY_SERVICE: {
-        fetch: async () => {
-          throw new Error("boom");
-        },
-      },
+      MASHA_SPEECH: failingSpeech,
     });
     expect(apiFail.status).toBe(503);
     expect(await apiFail.json()).toEqual({ error: "service_unavailable" });
@@ -187,15 +189,15 @@ describe("architecture hardening: worker bridge, rateLimit & trial", () => {
     const stub = vi.fn(async () => Response.json({ status: "pending", id: "a".repeat(64) }));
     const ns = { idFromName: () => ({}), get: () => ({ fetch: stub }) } as unknown as DurableObjectNamespace;
     const env = {
+      ...auth,
       ASSETS: { fetch: vi.fn() },
-      STORY_SERVICE: { fetch: async () => new Response(null, { status: 200 }) },
       MASHA_SPEECH: ns,
     };
     for (let i = 0; i < 60; i++) {
       const ok = await bridge.fetch(
         new Request(`${ORIGIN}/api/speech`, {
           method: "POST",
-          headers: { origin: ORIGIN, cookie: "mb_session=speech-cap-test" },
+          headers: { origin: ORIGIN, cookie },
           body: JSON.stringify({ text: `Line ${i}`, lang: "en" }),
         }),
         env,
@@ -205,7 +207,7 @@ describe("architecture hardening: worker bridge, rateLimit & trial", () => {
     const limited = await bridge.fetch(
       new Request(`${ORIGIN}/api/speech`, {
         method: "POST",
-        headers: { origin: ORIGIN, cookie: "mb_session=speech-cap-test" },
+        headers: { origin: ORIGIN, cookie },
         body: JSON.stringify({ text: "Line 61", lang: "en" }),
       }),
       env,
@@ -216,7 +218,7 @@ describe("architecture hardening: worker bridge, rateLimit & trial", () => {
     const statusOk = await bridge.fetch(
       new Request(`${ORIGIN}/api/speech/status/${"a".repeat(64)}`, {
         method: "GET",
-        headers: { cookie: "mb_session=speech-cap-test" },
+        headers: { cookie },
       }),
       env,
     );

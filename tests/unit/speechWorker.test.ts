@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import type {DurableObjectState,DurableObjectNamespace} from '@cloudflare/workers-types';
 import {MashaSpeech,SPEECH_CHARACTER_CAP} from '../../worker/speech';
 import bridge from '../../worker/bridge';
+import {signSession} from '../../worker/auth';
 
 const origin='https://storybook.example';
 const post=(text='A brand new line',lang='en')=>new Request(origin+'/api/speech',{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({text,lang})});
@@ -117,14 +118,17 @@ describe('speech bridge protects the paid route and private recordings',()=>{
   const stub=vi.fn(async()=>Response.json({status:'pending',id:'a'.repeat(64)}));
   const namespace={idFromName:()=>({}),get:()=>({fetch:stub})} as unknown as DurableObjectNamespace;
   it('authenticates before invoking the speech object, including media GETs',async()=>{
-    stub.mockClear();const service=vi.fn(async()=>new Response(null,{status:302}));
-    const env={ASSETS:{fetch:vi.fn()},STORY_SERVICE:{fetch:service},MASHA_SPEECH:namespace};
+    stub.mockClear();
+    const env={DEMO_PASSWORD:'test-only',ASSETS:{fetch:vi.fn()},MASHA_SPEECH:namespace};
     for(const request of [post(),get('/api/speech/audio/'+'a'.repeat(64))])expect((await bridge.fetch(request,env)).status).toBe(401);
-    expect(stub).not.toHaveBeenCalled();expect(service.mock.calls).toHaveLength(2);
+    expect(stub).not.toHaveBeenCalled();
   });
   it('rejects cross-origin generation before reaching the object',async()=>{
-    stub.mockClear();const request=new Request(origin+'/api/speech',{method:'POST',headers:{origin:'https://elsewhere.example'},body:'{}'});
-    const res=await bridge.fetch(request,{ASSETS:{fetch:vi.fn()},STORY_SERVICE:{fetch:async()=>new Response(null,{status:200})},MASHA_SPEECH:namespace});
+    stub.mockClear();
+    const env={DEMO_PASSWORD:'test-only',ASSETS:{fetch:vi.fn()},MASHA_SPEECH:namespace};
+    const cookie='mb_session='+await signSession(env);
+    const request=new Request(origin+'/api/speech',{method:'POST',headers:{origin:'https://elsewhere.example',cookie},body:'{}'});
+    const res=await bridge.fetch(request,env);
     expect(res.status).toBe(403);expect(stub).not.toHaveBeenCalled();
   });
 });

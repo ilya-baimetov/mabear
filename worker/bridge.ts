@@ -1,17 +1,13 @@
-// A separate, private visual edition. The existing Worker retains ownership of
-// authentication. This edition has its own director key and expanded character bible.
+// Storybook's password gate, director, speech and protected assets.
 import { handleDirect } from "./direct";
 import { directLimiter, rateLimitResponse, speechLimiter } from "./rateLimit";
-import { getSessionCookie } from './auth';
+import { getSessionCookie, isAuthenticated } from './auth';
+import { createHandler, type Env as AppEnv } from './index';
 import {handleSpeech,type SpeechEnv} from './speech';
 export {MashaSpeech} from './speech';
 
-interface Env extends SpeechEnv {
-  ANTHROPIC_API_KEY?: string;
-  DIRECTOR_MODEL?: string;
-  ASSETS: { fetch(request: Request): Promise<Response> };
-  STORY_SERVICE: { fetch(request: Request): Promise<Response> };
-}
+type Env = AppEnv & SpeechEnv;
+const handleAuth = createHandler();
 
 function secured(response: Response): Response {
   const res = new Response(response.body, response);
@@ -33,10 +29,10 @@ export default {
     }
     try {
       if (url.pathname === '/login') {
-        const res = secured(await env.STORY_SERVICE.fetch(request));
+        const res = secured(await handleAuth(request, env));
         const secureAttr = url.protocol === 'https:' ? '; Secure' : '';
-        // The shared login always returns to /. Remember this edition's audition
-        // destination without modifying the original service or accepting arbitrary URLs.
+        // The password handler returns to /. Remember the voice audition as a
+        // fixed destination without accepting arbitrary redirect URLs.
         if (request.method === 'GET' && url.searchParams.get('next') === 'voice') {
           res.headers.append('Set-Cookie', `mb_audition_return=1; Path=/; Max-Age=600; HttpOnly${secureAttr}; SameSite=Lax`);
         }
@@ -46,22 +42,12 @@ export default {
         }
         return res;
       }
-      // Forward the original host and cookie: the shared service issues a host-only
-      // cookie for THIS edition. Its existing auth and rate limits still apply.
-      if ((url.pathname.startsWith("/api/") && url.pathname !== "/api/direct" && !url.pathname.startsWith('/api/speech')) || url.pathname === "/logout") {
-        return secured(await env.STORY_SERVICE.fetch(request));
+      if (url.pathname === "/logout") {
+        return secured(await handleAuth(request, env));
       }
-      // An authenticated HEAD on the original protected app is an authorization
-      // probe. Fail closed on every result other than success; never proxy assets.
-      const probe = await env.STORY_SERVICE.fetch(new Request(new URL("/", url), {
-        method: "HEAD", headers: { cookie: request.headers.get("cookie") ?? "" }, redirect: "manual",
-      }));
-      if (probe.status !== 200) {
-        if (probe.status === 302 || probe.status === 401 || probe.status === 403) {
-          if (url.pathname.startsWith("/api/")) return secured(Response.json({ error: "unauthorized", login: "/login" }, { status: 401 }));
-          return secured(new Response(null, { status: 302, headers: { location: url.pathname === '/voice/' || url.pathname === '/voice' ? '/login?next=voice' : url.searchParams.get("pitch") === "1" ? "/login?pitch=1" : "/login" } }));
-        }
-        return secured(new Response("The story playground is resting. Please try again shortly.", { status: 503 }));
+      if (!(await isAuthenticated(request, env))) {
+        if (url.pathname.startsWith("/api/")) return secured(Response.json({ error: "unauthorized", login: "/login" }, { status: 401 }));
+        return secured(new Response(null, { status: 302, headers: { location: url.pathname === '/voice/' || url.pathname === '/voice' ? '/login?next=voice' : url.searchParams.get("pitch") === "1" ? "/login?pitch=1" : "/login" } }));
       }
       if (url.pathname === '/api/speech' || url.pathname.startsWith('/api/speech/')) {
         const origin = request.headers.get('origin');
@@ -79,6 +65,9 @@ export default {
         const decision = directLimiter.check(getSessionCookie(request) ?? request.headers.get("cf-connecting-ip") ?? "anonymous");
         if (!decision.ok) return secured(rateLimitResponse(decision));
         return secured(await handleDirect(request, env));
+      }
+      if (url.pathname.startsWith("/api/")) {
+        return secured(Response.json({ error: "not_found" }, { status: 404 }));
       }
       return secured(await env.ASSETS.fetch(request));
     } catch {
