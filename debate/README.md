@@ -53,3 +53,11 @@ Models get all inputs inline and are told not to touch files; still give each CL
 - Rows flagged `converged from full split` or `unexplained flip`: read the change reasons; this is where sycophancy hides.
 - Your own blind score on bake-offs. Model graders share blind spots, especially on Russian voice quality and visual likeness.
 - IP: Animaccord owns the characters, voices and footage. No consensus on a training approach changes that.
+
+## Proposals on file
+
+| Model | File | Original |
+|---|---|---|
+| opus | `proposals/opus.md` | [MaBear fidelity strategy](https://claude.ai/artifact/R2tjnuqqaYLAi5uLNBm8YZ), 2026-12-11 (vendor-identifying header removed to keep the debate blind) |
+| astra | `proposals/astra.md` | to add |
+| neon | `proposals/neon.md` | to add |
