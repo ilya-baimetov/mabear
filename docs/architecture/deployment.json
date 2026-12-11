@@ -1,17 +1,18 @@
 {
-  "deployedAt": "2026-11-23T03:37:01Z",
+  "deployedAt": "2026-12-11T08:10:42Z",
   "branch": "main",
-  "releaseCommit": "d2ba8594965113d27ecfb7889fcd7a482a65d684",
+  "releaseCommit": "b824660f5be1d686fd6a2b58f32b8a462a4887cc",
   "workerName": "mabear-storybook",
   "workerUrl": "https://mabear-storybook.ilya-baimetov.workers.dev",
-  "versionId": "dfbbd713-2b83-42b2-9f0e-83caa2637b93",
+  "versionId": "acf93fc8-3efc-4fc7-8c6a-fd9c1e4b8bc8",
   "verification": {
     "typecheck": "passed (0 errors)",
-    "unitTests": "75/75 files, 899/899 tests passed in 20.45s",
-    "build": "vite build succeeded in 388ms",
+    "unitTests": "78/78 files, 921/921 tests passed in 20.87s",
+    "build": "vite build succeeded in 626ms (stageReplay 264.26 kB, replayWorker 596.95 kB, rapier_wasm3d_bg.wasm 3,082.10 kB)",
     "endpoints": {
       "/": "HTTP/2 302 -> /login (Cloudflare Worker auth gate active)",
-      "/physics/": "HTTP/2 302 -> /login (Cloudflare Worker auth gate active)"
+      "/physics/": "HTTP/2 302 -> /login (Cloudflare Worker auth gate active)",
+      "/login": "HTTP/2 200 (text/html; charset=utf-8)"
     }
   }
 }
