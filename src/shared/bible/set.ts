@@ -6,6 +6,7 @@ import {pondWaterAt,pondPierAt} from '../pond';
 import {HOUSE_KITCHEN_MARK,HOUSE_KITCHEN_FACING,HOUSE_LIVING_MARK,HOUSE_LIVING_SEAT_HEIGHT,isHousePoint} from '../houseLayout';
 import {KITCHEN_CONTAINERS} from '../kitchenContainers';
 import {KITCHEN_CUPBOARD} from '../interactiveObjects';
+import {KITCHEN_FRIDGE,KITCHEN_OVEN,YARD_SAMOVAR_OBJECT} from '../stage4Objects';
 
 export interface MarkDef {
   id: MarkId;
@@ -29,6 +30,9 @@ export const MARKS: Record<MarkId, MarkDef> = {
   kitchen_bowl: { id: "kitchen_bowl", pos: [...KITCHEN_CONTAINERS.kitchen_bowl.position], facing: -Math.PI / 2, cluster: "interior", name: { en: "kitchen bowl", ru: "миска на кухне" }, description: "One open bowl on the kitchen preparation table. Masha or Bear may place and take one identified carrot; Masha uses the existing helper." },
   kitchen_pot: { id: "kitchen_pot", pos: [...KITCHEN_CONTAINERS.kitchen_pot.position], facing: -2.45, cluster: "interior", name: { en: "kitchen pot", ru: "кастрюля на кухне" }, description: "The existing enamel pot on the rear kitchen counter. Bear may put one identified carrot into it; taking it back out is not supported yet." },
   cupboard: { id: 'cupboard', pos: [...KITCHEN_CUPBOARD.approach], facing: -Math.PI / 2, cluster: 'interior', name: { en: "cupboard", ru: "шкаф" }, description: 'Bear’s upper kitchen cupboard. Bear can open/close it and take the single pantry_honey jar from its shelf.' },
+  fridge: { id: 'fridge', pos: [...KITCHEN_FRIDGE.approach], facing: -2.55, cluster: 'interior', name: { en: "fridge", ru: "холодильник" }, description: 'Bear’s rounded kitchen refrigerator. Open/close it and take the fridge_milk pitcher inside.' },
+  oven: { id: 'oven', pos: [...KITCHEN_OVEN.approach], facing: Math.PI, cluster: 'interior', name: { en: "oven", ru: "духовка" }, description: 'The barrel stove oven in Bear’s kitchen. Open/close it and take the baked oven_pie inside.' },
+  samovar: { id: 'samovar', pos: [...YARD_SAMOVAR_OBJECT.approach], facing: -0.65, cluster: 'yard', name: { en: "samovar", ru: "самовар" }, description: 'Brass samovar on the outdoor table; open/close its tap to pour tea into teacups.' },
   clearing: { id: "clearing", pos: [0, 0], facing: 0, cluster: "yard", name: { en: "yard", ru: "двор" }, description: "Open grass in front of the house" },
   porch: { id: "porch", pos: [-6, -2.6], facing: 0, cluster: "house", name: { en: "porch", ru: "крыльцо" }, description: "Wooden porch with three steps in front of Bear's house" },
   door: { id: "door", pos: [-6.63, -4.35], facing: Math.PI, cluster: "house", name: { en: "door", ru: "дверь" }, description: "Front door of Bear's house. Open/close it here; walk_to house_living enters and continues inside." },
@@ -53,7 +57,7 @@ export const MARKS: Record<MarkId, MarkDef> = {
 /** Water contact shared by fishing animation, its float, and the cast splash. */
 export const FISHING_WATER_TARGET: readonly [number, number, number] = [-8, .035, 10];
 
-export const isInteriorMark = (mark: string | null | undefined): mark is "house_kitchen" | "house_living" | 'cupboard' | 'kitchen_bowl' | 'kitchen_pot' => mark === "house_kitchen" || mark === "house_living" || mark==='cupboard'||mark==='kitchen_bowl'||mark==='kitchen_pot';
+export const isInteriorMark = (mark: string | null | undefined): mark is "house_kitchen" | "house_living" | 'cupboard' | 'kitchen_bowl' | 'kitchen_pot' | 'fridge' | 'oven' => mark === "house_kitchen" || mark === "house_living" || mark==='cupboard'||mark==='kitchen_bowl'||mark==='kitchen_pot'||mark==='fridge'||mark==='oven';
 /** Floor footprint; shared by semantic routing and physical interior rendering. */
 export const isInsideHouse = isHousePoint;
 

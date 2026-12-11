@@ -111,13 +111,21 @@ describe('individually addressable garden carrots in actual text stories',()=>{
    expect(Math.hypot(...a.pos.map((v,i)=>v-b.pos[i]))).toBeLessThan(.001);
   }
  });
- it('refuses an occupied bench slot and keeps the second carrot in the hand',()=>{
-  const tl=textStory(['Masha picks carrot number 2. Masha puts it on the bench.','Masha picks carrot number 3. Masha puts it on the bench.']);
+ it('refuses a fourth item when all three bench slots are occupied and keeps it in the hand',()=>{
+  const tl=textStory([
+   'Masha picks carrot number 2. Masha puts it on the bench.',
+   'Masha picks carrot number 3. Masha puts it on the bench.',
+   'Masha picks carrot number 4. Masha puts it on the bench.',
+   'Masha picks carrot number 5. Masha puts it on the bench.',
+  ]);
   const end=tl.segments.at(-1)!.segment.endState;
-  expect(end.props.carrot_2.at).toBe('bench');expect(end.props.carrot_3.at).toBe('masha');
-  expect(final(tl).props.carrot_3.attachedTo).toBe('masha');
+  expect(end.props.carrot_2.at).toBe('bench');
+  expect(end.props.carrot_3.at).toBe('bench');
+  expect(end.props.carrot_4.at).toBe('bench');
+  expect(end.props.carrot_5.at).toBe('masha');
+  expect(final(tl).props.carrot_5.attachedTo).toBe('masha');
  });
- it('makes the bench slot available after retrieving its carrot',()=>{
+ it('makes a bench slot available after retrieving its carrot',()=>{
   const tl=textStory(['Masha picks carrot number 2. Masha puts it on the bench.','Masha takes carrot number 2. Masha puts it in the garden.','Masha picks carrot number 3. Masha puts it on the bench.']);
   expect(tl.segments.at(-1)!.segment.endState.props.carrot_2.at).toBe('garden');expect(tl.segments.at(-1)!.segment.endState.props.carrot_3.at).toBe('bench');
  });
@@ -126,10 +134,19 @@ describe('individually addressable garden carrots in actual text stories',()=>{
   expect(tl.segments[1].segment.endState.props.carrot_2.at).toBe('bench');
   expect(tl.segments[1].segment.actorClips.masha.every(c=>!c.params.to||c.params.to[1]>0)).toBe(true);
  });
- it('clapping with a second carrot does not overlap the occupied bench slot',()=>{
-  const tl=textStory(['Masha picks carrot number 2. Masha puts it on the bench.','Masha picks carrot number 3. Masha walks to the bench. Masha claps.']);
+ it('clapping with a fourth carrot falls back to clearing once all three bench slots are occupied',()=>{
+  const tl=textStory([
+   'Masha picks carrot number 2. Masha puts it on the bench.',
+   'Masha picks carrot number 3. Masha puts it on the bench.',
+   'Masha picks carrot number 4. Masha puts it on the bench.',
+   'Masha picks carrot number 5. Masha walks to the bench. Masha claps.',
+  ]);
   const props=tl.segments.at(-1)!.segment.endState.props;
-  expect(props.carrot_2.at).toBe('bench');expect(props.carrot_3.at).toBe('clearing');expect(props.carrot_3.planted).toBe(false);
+  expect(props.carrot_2.at).toBe('bench');
+  expect(props.carrot_3.at).toBe('bench');
+  expect(props.carrot_4.at).toBe('bench');
+  expect(props.carrot_5.at).toBe('clearing');
+  expect(props.carrot_5.planted).toBe(false);
   expect(final(tl).actors.masha.holding).toBeNull();
  });
  it('occupied-hand acquisition prerequisites terminate and preserve the held identity',()=>{

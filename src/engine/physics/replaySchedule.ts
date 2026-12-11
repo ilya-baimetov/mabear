@@ -1,5 +1,6 @@
 // Timeline eligibility and prop release/handoff scheduling for Rapier replay.
 import { sceneLocationAt } from '../../shared/bible/set';
+import { cookingSupportHeightAt } from '../../shared/cookingStation';
 import {
   ACTOR_IDS,
   MARK_IDS,
@@ -9,6 +10,7 @@ import {
   type PropId,
   type Timeline,
 } from '../../shared/schema';
+import { walkHeightAt } from '../../shared/yardLayout';
 
 export const PHYSICS_DT = 1 / 60;
 export const MAX_SECONDS = 180;
@@ -77,20 +79,29 @@ export interface PropRelease {
 const yard = (p: number[]) =>
   sceneLocationAt(p[0], p.at(-1)!) === 'yard' && p[0] >= -3 && p[0] <= 5 && p.at(-1)! >= -1 && p.at(-1)! <= 6;
 
+const houseFlat = (p: number[]) =>
+  sceneLocationAt(p[0], p.at(-1)!) === 'house' &&
+  walkHeightAt(p[0], p.at(-1)!) < 0.02 &&
+  cookingSupportHeightAt(p[0], p.at(-1)!) < 0.02;
+
 /** Conservative ownership: paired/support choreography keeps its entire timeline for root control.
  * Prop physics (throw / non-re-picked drop) is decoupled and can still run even when rootReason declines. */
 export function rootReason(timeline: Timeline): string | null {
   if (!timeline.segments.length) return 'empty timeline';
   if (timeline.segments.every(({ segment }) => segment.cast && !segment.cast.includes('masha')))
     return 'Masha is not in this story';
+  const startPos = timeline.segments[0].segment.startState.actors.masha.pos;
+  const zone: 'yard' | 'house' | null = yard(startPos) ? 'yard' : houseFlat(startPos) ? 'house' : null;
+  if (!zone) return 'outside supported standing yard motion';
+  const inZone = zone === 'yard' ? yard : houseFlat;
   // Permit the director's spectator acting within the supported ball story;
   // do not opt unrelated indoor/object choreography into yard root control.
   const ballStory = timeline.segments.some(({ segment }) =>
     segment.actorClips.masha.some((c) => ['drop', 'put_down', 'nudge'].includes(c.verb) && c.params.item === 'ball'),
   );
   for (const { segment } of timeline.segments) {
-    if (!yard(segment.startState.actors.masha.pos) || segment.startState.actors.masha.posture !== 'stand')
-      return 'outside supported standing yard motion';
+    if (!inZone(segment.startState.actors.masha.pos) || segment.startState.actors.masha.posture !== 'stand')
+      return zone === 'yard' ? 'outside supported standing yard motion' : 'outside supported flat house motion';
     if (
       ACTOR_IDS.some((id) =>
         segment.actorClips[id].some(
@@ -109,15 +120,30 @@ export function rootReason(timeline: Timeline): string | null {
       if (
         !ROOT_VERBS.has(c.verb) ||
         c.params.sceneCut ||
+        c.params.portal ||
         (c.params.posture && c.params.posture !== 'stand') ||
         (ACTOR_IDS.includes(c.params.target as (typeof ACTOR_IDS)[number]) && !(ballStory && NONCONTACT_VERBS.has(c.verb)))
       )
         return `authored choreography: ${c.verb}`;
-      if ([c.params.from, c.params.to, ...(c.params.path ?? [])].some((p) => p && !yard(p)))
-        return 'travel outside the trial yard';
+      if ([c.params.from, c.params.to, ...(c.params.path ?? [])].some((p) => p && !inZone(p)))
+        return zone === 'yard' ? 'travel outside the trial yard' : 'travel outside the flat house interior';
     }
   }
   return null;
+}
+
+/** Pure check whether a timeline requires Rapier physics at runtime. */
+export function needsRapierPhysics(timeline: Timeline): boolean {
+  if (!timeline.segments.length || timeline.duration <= 0) return false;
+  if (timeline.duration > MAX_SECONDS) return false;
+  const scheduled = schedulePropTimeline(timeline, canSimulateBallContinuity(timeline));
+  if (scheduled.releases.length > 0) return true;
+  if (rootReason(timeline) === null) {
+    return timeline.segments.some(({ segment }) =>
+      segment.actorClips.masha.some((c) => MOVE_VERBS.has(c.verb)),
+    );
+  }
+  return false;
 }
 
 /** Only Masha's drop/put_down/nudge/retrieval chain is retargeted. Other transfers keep authored animation. */

@@ -2,6 +2,7 @@
 import type { FrameState, FxFrame, ObjectContact } from "../api";
 import { isInsideHouse } from "../../shared/bible/set";
 import { doorHandleAt, doorOpenAt, objectOpenAt, cupboardHandleAt } from "../../shared/interactiveObjects";
+import { fridgeHandleAt, ovenHandleAt, samovarTapAt } from "../../shared/stage4Objects";
 import { clamp01, easeInOut, lerp, smooth } from "../../shared/math";
 import { ACTOR_IDS, type ActorClip, type CamKey, type PropId, type Segment, type TimeOfDay, type Vec2 } from "../../shared/schema";
 import { initialWorldState } from "../../shared/worldState";
@@ -72,9 +73,14 @@ export function fxAt(seg: Segment, lt: number): FxFrame[] {
 }
 
 export function objectsAt(seg: Segment, lt: number): NonNullable<FrameState["objects"]> {
+  const hasCue = (id: "kitchen_fridge" | "kitchen_oven" | "yard_samovar") =>
+    seg.startState.objects?.[id] !== undefined || !!seg.objectCues?.some((c) => c.object === id);
   return {
     house_door: doorOpenAt(seg, lt),
     kitchen_cupboard: objectOpenAt(seg, lt, "kitchen_cupboard"),
+    ...(hasCue("kitchen_fridge") ? { kitchen_fridge: objectOpenAt(seg, lt, "kitchen_fridge") } : {}),
+    ...(hasCue("kitchen_oven") ? { kitchen_oven: objectOpenAt(seg, lt, "kitchen_oven") } : {}),
+    ...(hasCue("yard_samovar") ? { yard_samovar: objectOpenAt(seg, lt, "yard_samovar") } : {}),
   };
 }
 
@@ -106,6 +112,33 @@ export function objectContactForClip(
     return {
       objectContact: {
         position: cupboardHandleAt(objectOpenAt(seg, lt, "kitchen_cupboard")),
+        side: 1 as const,
+        strength: Math.min(smooth(clipLt / 0.3), smooth((r.clip.dur - clipLt) / 0.3)),
+      },
+    };
+  }
+  if (contactTarget === "fridge") {
+    return {
+      objectContact: {
+        position: fridgeHandleAt(objectOpenAt(seg, lt, "kitchen_fridge")),
+        side: 1 as const,
+        strength: Math.min(smooth(clipLt / 0.3), smooth((r.clip.dur - clipLt) / 0.3)),
+      },
+    };
+  }
+  if (contactTarget === "oven") {
+    return {
+      objectContact: {
+        position: ovenHandleAt(objectOpenAt(seg, lt, "kitchen_oven")),
+        side: 1 as const,
+        strength: Math.min(smooth(clipLt / 0.3), smooth((r.clip.dur - clipLt) / 0.3)),
+      },
+    };
+  }
+  if (contactTarget === "samovar") {
+    return {
+      objectContact: {
+        position: samovarTapAt(objectOpenAt(seg, lt, "yard_samovar")),
         side: 1 as const,
         strength: Math.min(smooth(clipLt / 0.3), smooth((r.clip.dur - clipLt) / 0.3)),
       },

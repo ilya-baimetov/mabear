@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { CARROT_IDS, type PropId } from "../../shared/schema";
+import { BERRY_IDS, CARROT_IDS, MUSHROOM_IDS, TEACUP_IDS, type PropId } from "../../shared/schema";
 import { GeoBag, xf, type LookMaterials, type MatKey } from "../look";
 import { rng } from "../math/rng";
 
@@ -23,7 +23,7 @@ export interface PropPalette {
   owned: THREE.Material[];
 }
 
-export const SMALL_PROPS = new Set<PropId>([...CARROT_IDS, "flowers", "fish", "lollipop", "book"]);
+export const SMALL_PROPS = new Set<PropId>([...CARROT_IDS, ...TEACUP_IDS, ...BERRY_IDS, ...MUSHROOM_IDS, "flowers", "fish", "lollipop", "book"]);
 export const PENDULUM_PROPS = new Set<PropId>(["bucket", "watering_can", "flowers"]);
 
 export const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
@@ -297,6 +297,70 @@ export const PROP_VISUALS: Record<PropId, PropVisual> = {
       b.add("glass", sph(0.016, 8, 6), blue, xf([0, 0.14, 0]));
     },
     grip: { pos: [0, -0.07, 0.07], rot: [0, 0, 0] },
+  },
+  ...(() => {
+    const teacupVisual: PropVisual = {
+      build(b) {
+        const porcelain = 0xfaf6ee;
+        const rim = 0x2f63b8;
+        b.add("glass", lathe([[0, 0], [0.028, 0], [0.044, 0.045], [0.048, 0.082], [0.043, 0.082], [0.039, 0.048], [0.024, 0.009], [0, 0.009]], 16), porcelain, undefined, {
+          colorFn: (p, _n, o) => { if (p.y > 0.072) o.setHex(rim); },
+        });
+        b.add("glass", new THREE.TorusGeometry(0.022, 0.006, 6, 10, Math.PI), porcelain, xf([-0.044, 0.045, 0], [0, 0, Math.PI / 2]));
+        b.add("glass", cyl(0.041, 0.038, 0.006, 14), 0x8f4a24, xf([0, 0.068, 0]));
+      },
+      grip: { pos: [0.055, -0.04, 0], rot: [0, 0, 0] },
+    };
+    const berryVisual: PropVisual = {
+      build(b) {
+        const lobes: R3[] = [[0, 0.03, 0], [0.018, 0.026, 0.01], [-0.018, 0.028, 0.008], [0.005, 0.046, -0.012], [-0.008, 0.022, -0.016]];
+        for (const p of lobes) b.add("paint", sph(0.022, 8, 6), 0xd4224a, xf(p));
+        b.add("foliage", new THREE.ConeGeometry(0.024, 0.02, 5), 0x3f8b34, xf([0, 0.068, 0], [Math.PI, 0, 0]));
+      },
+      grip: { pos: [0, -0.035, 0], rot: [0, 0, 0] },
+    };
+    const mushroomVisual: PropVisual = {
+      build(b) {
+        b.add("paint", cyl(0.024, 0.032, 0.095, 10), 0xefe3c8, xf([0, 0.048, 0]));
+        b.add("paint", sph(0.068, 12, 8), 0x8c4b23, xf([0, 0.098, 0], [0, 0, 0], [1, 0.56, 1]), {
+          colorFn: (p, _n, o) => { if (p.y < -0.008) o.setHex(0xead9b5); },
+        });
+      },
+      grip: { pos: [0, -0.07, 0], rot: [0, 0, 0] },
+      restRot: [Math.PI / 2, 0, 0.15],
+    };
+    return {
+      teacup_1: teacupVisual,
+      teacup_2: teacupVisual,
+      berry_1: berryVisual,
+      berry_2: berryVisual,
+      berry_3: berryVisual,
+      mushroom_1: mushroomVisual,
+      mushroom_2: mushroomVisual,
+      mushroom_3: mushroomVisual,
+    };
+  })(),
+  fridge_milk: {
+    build(b) {
+      b.add("glass", lathe([[0, 0], [0.056, 0], [0.066, 0.05], [0.062, 0.14], [0.042, 0.195], [0.048, 0.225], [0, 0.225]], 18), 0xf6f8fb, undefined, {
+        colorFn: (p, _n, o) => { if (p.y > 0.08 && p.y < 0.13) o.setHex(0x4b89c8); },
+      });
+      b.add("glass", new THREE.TorusGeometry(0.038, 0.008, 6, 12, Math.PI * 1.15), 0xf6f8fb, xf([-0.056, 0.125, 0], [0, 0, Math.PI / 2]));
+      b.add("paint", cyl(0.042, 0.042, 0.012, 14), 0xd8e8f8, xf([0, 0.212, 0]));
+    },
+    grip: { pos: [0.07, -0.12, 0], rot: [0, 0, 0] },
+  },
+  oven_pie: {
+    build(b) {
+      b.add("metal", cyl(0.165, 0.135, 0.048, 18), 0x8b6748, xf([0, 0.024, 0]));
+      b.add("paint", cyl(0.15, 0.15, 0.016, 18), 0xa62a3e, xf([0, 0.044, 0]));
+      b.add("paint", new THREE.TorusGeometry(0.155, 0.022, 8, 18), 0xd89b48, xf([0, 0.05, 0], [Math.PI / 2, 0, 0]));
+      for (const offset of [-0.07, 0, 0.07]) {
+        b.add("paint", box(0.24, 0.01, 0.022), 0xd89b48, xf([0, 0.054, offset]));
+        b.add("paint", box(0.022, 0.01, 0.24), 0xd89b48, xf([offset, 0.056, 0]));
+      }
+    },
+    grip: { pos: [0, -0.05, 0.12], rot: [0, 0, 0] },
   },
 };
 

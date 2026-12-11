@@ -1,5 +1,6 @@
-import {numberedCarrot,isCarrot} from '../../shared/gardenCarrots';
-import {CARROT_IDS} from '../../shared/schema';
+import { numberedCarrot, isCarrot } from "../../shared/gardenCarrots";
+import { BERRY_IDS, CARROT_IDS, MUSHROOM_IDS, TEACUP_IDS, isTeacup } from "../../shared/schema";
+import { invalidStage4Number, isForageable, isStage4Item, numberedBerry, numberedMushroom, numberedTeacup } from "../../shared/stage4Objects";
 // Offline deterministic EN/RU parser (spec §10): paragraph → BeatScript. Pure.
 // Powers the instant preview, the no-key fallback and the tests. The child's quoted words are kept verbatim
 // (only trimmed to 120 chars and passed through the safety pre-filter). The result always passes
@@ -109,10 +110,23 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
   let music: MusicCue | null = null;
   let tod: TimeOfDay | null = null;
   let lastActor: ActorId | null = null;
-  const carrotLocations=Object.fromEntries(CARROT_IDS.map(id=>[id,startState.props[id]?.at??'garden']));
-  const carrotPlanted=Object.fromEntries(CARROT_IDS.map(id=>[id,startState.props[id]?.planted??startState.props[id]?.at==='garden']));
+  const TRACKED_ITEMS: readonly PropId[] = [...CARROT_IDS, ...BERRY_IDS, ...MUSHROOM_IDS, ...TEACUP_IDS, "fridge_milk", "oven_pie"];
+  const forageLocations: Record<string, string> = Object.fromEntries(
+    TRACKED_ITEMS.map((id) => [
+      id,
+      startState.props[id]?.at ?? (isCarrot(id) ? "garden" : BERRY_IDS.includes(id as typeof BERRY_IDS[number]) ? "bush" : MUSHROOM_IDS.includes(id as typeof MUSHROOM_IDS[number]) ? "big_tree" : isTeacup(id) ? "samovar" : id === "fridge_milk" ? "fridge" : "oven"),
+    ]),
+  );
+  const foragePlanted: Record<string, boolean> = Object.fromEntries(
+    TRACKED_ITEMS.map((id) => [
+      id,
+      startState.props[id]?.planted ?? (isCarrot(id) ? startState.props[id]?.at === "garden" : BERRY_IDS.includes(id as typeof BERRY_IDS[number]) ? startState.props[id]?.at === "bush" : MUSHROOM_IDS.includes(id as typeof MUSHROOM_IDS[number]) ? startState.props[id]?.at === "big_tree" : false),
+    ]),
+  );
   let lastProp: PropId | null = null;
-  let lastOpenable:'door'|'cupboard'|null=null;
+  type OpenableTarget = "door" | "cupboard" | "fridge" | "oven" | "samovar";
+  const isOpenable = (m: MarkId | null): m is OpenableTarget => m === "door" || m === "cupboard" || m === "fridge" || m === "oven" || m === "samovar";
+  let lastOpenable: OpenableTarget | null = null;
 
   // --- 1. lines: screenplay "NAME: text" and RU dash dialogue become explicit sentences ---
   const sentences: { text: string; speaker?: ActorId; line?: string }[] = [];
@@ -267,23 +281,43 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
       }
 
       // --- targets ---
-      const cupboardMention=/\b(?:cupboard|cabinet|pantry)\b|шкаф|буфет/iu.test(clause);
-      const containerMention=/\b(?:bowl)\b|миск/iu.test(clause)?'kitchen_bowl':/\b(?:(?:cooking|kitchen|enamel|soup) )?pot\b|кастрюл|кот[её]л/iu.test(clause)&&!/(?:honey pot|pot of honey)/iu.test(clause)?'kitchen_pot':null;
-      const mark = containerMention??(cupboardMention?'cupboard':firstMatch(clause, lex.marks.map((x) => ({ re: x.re, v: x.id })))?.value ?? null);
-      if(mark==='cupboard'||mark==='door')lastOpenable=mark;
+      const cupboardMention = /\b(?:cupboard|cabinet|pantry)\b|шкаф|буфет/iu.test(clause);
+      const fridgeMention = /\b(?:fridge|refrigerator|icebox)\b|холодильник/iu.test(clause);
+      const ovenMention = /\b(?:oven|firebox|bakehouse|baking oven)\b|духовк|печк|печь$/iu.test(clause);
+      const samovarMention = /\b(?:samovar|tea urn|brass urn)\b|самовар/iu.test(clause);
+      const containerMention = /\b(?:bowl)\b|миск/iu.test(clause)
+        ? "kitchen_bowl"
+        : /\b(?:(?:cooking|kitchen|enamel|soup) )?pot\b|кастрюл|кот[её]л/iu.test(clause) && !/(?:honey pot|pot of honey)/iu.test(clause)
+          ? "kitchen_pot"
+          : null;
+      const mark =
+        containerMention ??
+        (cupboardMention ? "cupboard" : fridgeMention ? "fridge" : ovenMention ? "oven" : samovarMention ? "samovar" : firstMatch(clause, lex.marks.map((x) => ({ re: x.re, v: x.id })))?.value ?? null);
+      if (isOpenable(mark)) lastOpenable = mark;
       let prop = firstMatch(clause, lex.props.map((x) => ({ re: x.re, v: x.id })))?.value ?? null;
-      const invalidCarrotNumber=/(?:carrot(?:s)?|морков\p{L}*)\s*(?:number|no\.?|#|номер|№)?\s*(\d+)/iu.exec(clause);
-      if(invalidCarrotNumber&&(Number(invalidCarrotNumber[1])<1||Number(invalidCarrotNumber[1])>9)){verb='shrug';}
-      const numbered=numberedCarrot(clause);
-      if(prop==='carrot'&&!numbered){
-        const held=holding[subject];
-        const candidates=CARROT_IDS.filter(id=>carrotLocations[id]&&!['hidden',...ACTOR_IDS].includes(carrotLocations[id])&&(!mark||carrotLocations[id]===mark));
-        const selected=candidates.find(id=>carrotPlanted[id])??candidates[0];
-        if(verb!=='take'&&held&&isCarrot(held))prop=held;
-        else if(selected)prop=selected;
-        else if(verb==='take'){verb='shrug';prop=null;}
+      const invalidCarrotNumber = /(?:carrot(?:s)?|морков\p{L}*)\s*(?:number|no\.?|#|номер|№)?\s*(\d+)/iu.exec(clause);
+      if ((invalidCarrotNumber && (Number(invalidCarrotNumber[1]) < 1 || Number(invalidCarrotNumber[1]) > 9)) || invalidStage4Number(clause)) {
+        verb = "shrug";
       }
-      prop=numbered??prop;
+      const numbered = numberedCarrot(clause) ?? numberedBerry(clause) ?? numberedMushroom(clause) ?? numberedTeacup(clause);
+      if (!numbered) {
+        const family: readonly PropId[] | null =
+          prop === "carrot" ? CARROT_IDS : prop === "berry_1" ? BERRY_IDS : prop === "mushroom_1" ? MUSHROOM_IDS : prop === "teacup_1" ? TEACUP_IDS : null;
+        if (family) {
+          const held = holding[subject];
+          const candidates = family.filter(
+            (id) => forageLocations[id] && !["hidden", ...ACTOR_IDS].includes(forageLocations[id]) && (!mark || forageLocations[id] === mark),
+          );
+          const selected = candidates.find((id) => foragePlanted[id]) ?? candidates[0];
+          if (verb !== "take" && held && family.includes(held)) prop = held;
+          else if (selected) prop = selected;
+          else if (verb === "take") {
+            verb = "shrug";
+            prop = null;
+          }
+        }
+      }
+      prop = numbered ?? prop;
       if (!prop && lex.itPronoun.test(clause) && lastProp) prop = lastProp;
       if (prop) lastProp = prop;
 
@@ -298,11 +332,17 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
       };
 
       switch (verb) {
-        case 'open': case 'close':
-          {const previous:'door'|'cupboard'|null=lastOpenable??(startState.actors[a].mark==='cupboard'?'cupboard':startState.actors[a].mark==='door'?'door':null);
-          const target:'door'|'cupboard'|null=mark==='door'||mark==='cupboard'?mark:lex.itPronoun.test(clause)?previous:null;
-          if(target){mkBeat(a,verb,{target});lastOpenable=target;}}
+        case "open":
+        case "close": {
+          const previous: OpenableTarget | null =
+            lastOpenable ?? (isOpenable(startState.actors[a].mark) ? (startState.actors[a].mark as OpenableTarget) : null);
+          const target: OpenableTarget | null = isOpenable(mark) ? mark : lex.itPronoun.test(clause) ? previous : null;
+          if (target) {
+            mkBeat(a, verb, { target });
+            lastOpenable = target;
+          }
           break;
+        }
         case "walk_to": case "run_to": case "tiptoe_to": {
           // the Wolves go for the food first ("sneak up to steal Bear's honey" → the honey pot)
           let target: string | null = isWolf(a) ? mark ?? prop ?? object : mark ?? object ?? prop;
@@ -330,7 +370,7 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
           break;
         case "carry":
           if(prop&&mark){
-            if(holding[a]!==prop){mkBeat(a,'take',{target:prop,item:prop});holding[a]=prop;if(isCarrot(prop)){carrotLocations[prop]=a;carrotPlanted[prop]=false;}}
+            if(holding[a]!==prop){mkBeat(a,'take',{target:prop,item:prop});holding[a]=prop;if(isForageable(prop)||isStage4Item(prop)){forageLocations[prop]=a;foragePlanted[prop]=false;}}
             mkBeat(a,'walk_to',{target:mark});break;
           }
           if (isWolf(a)) { // Wolves don't carry Masha: they grab the thing, or just eye it
@@ -358,48 +398,106 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
           else mkBeat(a, "swing");
           break;
         case "take": {
-          const fromCupboard:boolean=mark==='cupboard'||!mark&&(lastOpenable==='cupboard'||startState.actors[a].mark==='cupboard');
-          const pantryItem:boolean=fromCupboard&&(!prop||prop==='honey_pot'||/honey|м[её]д/iu.test(clause));
-          const fromContainer:boolean=mark==='kitchen_bowl'||mark==='kitchen_pot';
-          const contained:PropId|undefined=fromContainer?CARROT_IDS.find(id=>carrotLocations[id]===mark):undefined;
-          const p: PropId | null = pantryItem?'pantry_honey':prop ?? contained ?? (mark === "garden" ? "carrot" : mark === "beehive" ? "honey_pot" : null);
-          if(fromContainer&&(!p||carrotLocations[p]!==mark)){mkBeat(a,'look_at',{target:mark});break;}
-          if (p) { mkBeat(a, "take", { target: p, item: p }); holding[a] = p; lastProp = p;if(isCarrot(p)){carrotLocations[p]=a;carrotPlanted[p]=false;} }
-          else mkBeat(a, "peek", { target: mark ?? null });
+          const fromCupboard: boolean = mark === "cupboard" || (!mark && (lastOpenable === "cupboard" || startState.actors[a].mark === "cupboard"));
+          const pantryItem: boolean = fromCupboard && (!prop || prop === "honey_pot" || /honey|м[её]д/iu.test(clause));
+          const fromFridge: boolean = mark === "fridge" || (!mark && (lastOpenable === "fridge" || startState.actors[a].mark === "fridge"));
+          const fromOven: boolean = mark === "oven" || (!mark && (lastOpenable === "oven" || startState.actors[a].mark === "oven"));
+          const fromSamovar: boolean = mark === "samovar" || (!mark && (lastOpenable === "samovar" || startState.actors[a].mark === "samovar"));
+          const fromContainer = mark === "kitchen_bowl" || mark === "kitchen_pot";
+          const contained: PropId | undefined = fromContainer ? CARROT_IDS.find((id) => forageLocations[id] === mark) : undefined;
+          const availableIn = (ids: readonly PropId[]): PropId | undefined =>
+            ids.find((id) => forageLocations[id] === mark || (!mark && forageLocations[id] && !["hidden", ...ACTOR_IDS].includes(forageLocations[id])));
+          const p: PropId | null = pantryItem
+            ? "pantry_honey"
+            : fromFridge && (!prop || prop === "fridge_milk")
+              ? "fridge_milk"
+              : fromOven && (!prop || prop === "oven_pie")
+                ? "oven_pie"
+                : fromSamovar && (!prop || prop === "teapot" || isTeacup(prop))
+                  ? (prop && isTeacup(prop) ? prop : (availableIn(TEACUP_IDS) ?? null))
+                  : prop ??
+                    contained ??
+                    (mark === "garden"
+                      ? (availableIn(CARROT_IDS) ?? null)
+                      : mark === "bush"
+                        ? (availableIn(BERRY_IDS) ?? null)
+                        : mark === "big_tree"
+                          ? (availableIn(MUSHROOM_IDS) ?? null)
+                          : mark === "beehive"
+                            ? "honey_pot"
+                            : null);
+          if (fromContainer && (!p || forageLocations[p] !== mark)) {
+            mkBeat(a, "look_at", { target: mark });
+            break;
+          }
+          if (p) {
+            mkBeat(a, "take", { target: p, item: p });
+            holding[a] = p;
+            lastProp = p;
+            if (isForageable(p) || isStage4Item(p)) {
+              forageLocations[p] = a;
+              foragePlanted[p] = false;
+            }
+          } else mkBeat(a, "peek", { target: mark ?? null });
           break;
         }
         case "nudge": {
           const item:PropId=prop??"ball";mkBeat(a,"nudge",{item,target:mark??"bench"});lastProp=item;break;
         }
         case "put_down": {
-          const item:PropId|null=prop??holding[a];
-          if(item){mkBeat(a,"put_down",{item,target:mark??startState.actors[a].mark??"clearing"});holding[a]=null;lastProp=item;if(isCarrot(item)){carrotLocations[item]=mark??"clearing";carrotPlanted[item]=false;}}
+          const item: PropId | null = prop ?? holding[a];
+          if (item) {
+            mkBeat(a, "put_down", { item, target: mark ?? startState.actors[a].mark ?? "clearing" });
+            holding[a] = null;
+            lastProp = item;
+            if (isForageable(item) || isStage4Item(item)) {
+              forageLocations[item] = mark ?? "clearing";
+              foragePlanted[item] = false;
+            }
+          }
           break;
         }
         case "give": {
           const item = prop ?? holding[a];
-          if (item) { mkBeat(a, "give", { target: object ?? o, item }); holding[a] = null; holding[object ?? o] = item;if(isCarrot(item))carrotLocations[item]=object??o; }
-          else mkBeat(a, "wave", { target: object ?? o });
+          if (item) {
+            mkBeat(a, "give", { target: object ?? o, item });
+            holding[a] = null;
+            holding[object ?? o] = item;
+            if (isForageable(item) || isStage4Item(item)) forageLocations[item] = object ?? o;
+          } else mkBeat(a, "wave", { target: object ?? o });
           break;
         }
         case "eat": {
           const held = holding[a];
           const item = prop ?? (held && PROPS[held].edible ? held : a === "masha" ? "jam_jar" : a === "wolf_b" ? "pancakes" : "honey_pot");
-          mkBeat(a, "eat", { item });if(isCarrot(item))carrotLocations[item]="hidden";
-          if (isCarrot(item)||["pancakes", "fish", "cake", "lollipop"].includes(item)) holding[a] = null; else holding[a] = item;
+          mkBeat(a, "eat", { item });
+          const singleUse = isForageable(item) || item === "oven_pie" || ["pancakes", "fish", "cake", "lollipop"].includes(item);
+          if (singleUse) {
+            if (isForageable(item) || isStage4Item(item)) forageLocations[item] = "hidden";
+            holding[a] = null;
+          } else holding[a] = item;
           break;
         }
         case "drop": {
-          const item:PropId=prop??holding[a]??'ball';
-          mkBeat(a,'drop',{item});
-          if(isCarrot(item)){carrotLocations[item]=mark??startState.actors[a].mark??'clearing';carrotPlanted[item]=false;}
-          holding[a]=null;lastProp=item;break;
+          const item: PropId = prop ?? holding[a] ?? "ball";
+          mkBeat(a, "drop", { item });
+          if (isForageable(item) || isStage4Item(item)) {
+            forageLocations[item] = mark ?? startState.actors[a].mark ?? "clearing";
+            foragePlanted[item] = false;
+          }
+          holding[a] = null;
+          lastProp = item;
+          break;
         }
         case "throw": {
           const item = prop ?? holding[a] ?? "ball";
           const target: MarkId | ActorId | null = mark ?? object ?? null;
           mkBeat(a, "throw", { item, target });
-          holding[a] = null;if(isCarrot(item)){carrotLocations[item]=target??"clearing";carrotPlanted[item]=false;}
+          holding[a] = null;
+          if (isForageable(item) || isStage4Item(item)) {
+            forageLocations[item] = target ?? "clearing";
+            foragePlanted[item] = false;
+          }
           break;
         }
         case "sit": case "sleep": case "hide": case "cook": mkBeat(a, verb, { target: mark }); break;

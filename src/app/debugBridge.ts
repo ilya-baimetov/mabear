@@ -1,5 +1,4 @@
-import type { AudioDebug, StageStats } from "../engine/api";
-import type { RapierReplay } from "../engine/physics/rapierReplay";
+import type { AudioDebug, PlaybackEvaluator, StageStats } from "../engine/api";
 import type { Player } from "../engine/player/player";
 import type { StageHandleEx } from "../engine/stage";
 import { ACTOR_IDS, type ActorId } from "../shared/schema";
@@ -48,7 +47,7 @@ const HEIGHT: Record<ActorId, number> = {
 export interface DebugBridgeDeps {
   stage: StageHandleEx;
   player: Player;
-  evaluator?: RapierReplay;
+  evaluator?: PlaybackEvaluator;
   controller: StageController;
   getCanvas: () => HTMLCanvasElement | null;
 }
@@ -94,18 +93,23 @@ export function installDebugBridge({ stage, player, evaluator, controller, getCa
         return { side, open: o?.userData.open };
       }),
     }),
-    physics: () => evaluator?.inspect(store.getState().timeline, player.time) ?? null,
+    physics: () => evaluator?.inspect?.(store.getState().timeline, player.time) ?? null,
     assets: () => stage.assets(),
     rigs: () =>
       Object.fromEntries(
-        ACTOR_IDS.map((id) => [
-          id,
-          {
-            name: stage.rigs[id].root.name,
-            asset: stage.rigs[id].root.userData.asset,
-            generated: stage.rigs[id].root.userData.generated,
-          },
-        ]),
+        ACTOR_IDS.map((id) => {
+          const rig = stage.rigs[id];
+          return [
+            id,
+            rig
+              ? {
+                  name: rig.root.name,
+                  asset: rig.root.userData.asset,
+                  generated: rig.root.userData.generated,
+                }
+              : { loaded: false },
+          ];
+        }),
       ),
     screenOf: (actor) => {
       const f = player.frame;

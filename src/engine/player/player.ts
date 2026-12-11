@@ -49,6 +49,10 @@ export class Player {
 
   constructor(private opts: PlayerOptions) {
     this.loop = this.loop.bind(this);
+    this.opts.evaluator?.setOnUpdate?.(() => {
+      this.opts.audio?.setExtraFoley?.(this.opts.evaluator?.collisionCues?.() ?? []);
+      this.markDirty();
+    });
     this.raf = requestAnimationFrame(this.loop);
   }
 
@@ -60,6 +64,7 @@ export class Player {
   setTimeline(tl: Timeline, lang: Lang): void {
     this.markDirty();
     this.opts.evaluator?.setTimeline(tl);
+    this.opts.audio?.setExtraFoley?.(this.opts.evaluator?.collisionCues?.() ?? []);
     const wasPlaying = this.playing;
     const changed = tl !== this.timeline || lang !== this.lang;
     if (changed && this.resumableAudio) { this.opts.audio?.stop(); this.resumableAudio = false; }
@@ -197,6 +202,7 @@ export class Player {
     cancelAnimationFrame(this.raf);
     this.seenRenderErrors.clear();
     this.opts.audio?.stop();
+    this.opts.evaluator?.setOnUpdate?.(null);
     this.opts.evaluator?.dispose();
   }
 }

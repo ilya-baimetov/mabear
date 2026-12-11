@@ -76,7 +76,7 @@ export function createContactShadows() {
   const dummy = new THREE.Object3D();
   return {
     mesh,
-    update(rigs: Record<ActorId, CharacterRig>, frame: FrameState, location: string, stars: number, lifts: Partial<Record<ActorId, number>>) {
+    update(rigs: Partial<Record<ActorId, CharacterRig>>, frame: FrameState, location: string, stars: number, lifts: Partial<Record<ActorId, number>>) {
       if (!texture) {
         mesh.visible = false;
         return;

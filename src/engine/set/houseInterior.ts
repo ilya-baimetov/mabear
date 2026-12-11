@@ -124,7 +124,9 @@ function batchStaticGeometry(root: THREE.Group): void {
     g === anchors?.prepTable ||
     g === anchors?.helper ||
     g.name === 'rounded low checkers table' ||
-    g.name === 'object:kitchen_cupboard';
+    g.name === 'object:kitchen_cupboard' ||
+    g.name === 'object:kitchen_fridge' ||
+    g.name === 'object:kitchen_oven';
 
   const replacedMaterials = new Set<THREE.Material>();
 

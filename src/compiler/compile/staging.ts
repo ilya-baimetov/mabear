@@ -5,16 +5,28 @@ import { LOCOMOTION_VERBS, SPEEDS } from "../../shared/grammar";
 import { HOUSE_COOKING_HELPER, HOUSE_PREP_TABLE, houseLocal, housePickupPosition, houseWorkPropZ, houseWorld } from "../../shared/houseLayout";
 import { CUPBOARD_JAR_POSITION, HOUSE_DOOR, INTERIOR_APPROACH, INTERIOR_THRESHOLD, KITCHEN_CUPBOARD } from "../../shared/interactiveObjects";
 import { isKitchenContainer, kitchenContainerApproach } from "../../shared/kitchenContainers";
+import { findFreeSurfaceSlot, formatSurfacePlacement, isPlacementSurface } from "../../shared/placementSurfaces";
 import { avoidHammock, hammockExitPoint, interactionRadius } from "../../shared/physicalInteractions";
 import { PROP_CONTACTS } from "../../shared/propContacts";
 import { propGripWorld, propPlacementAtMark, propPlacementInState } from "../../shared/propPlacement";
-import { isCarrot, type ActorId, type CameraCue, type CamKey, type Emotion, type MarkId, type PropId, type Vec2, type Verb } from "../../shared/schema";
+import { isCarrot, isMushroom, type ActorId, type CameraCue, type CamKey, type Emotion, type MarkId, type PropId, type Vec2, type Verb } from "../../shared/schema";
+import {
+  FRIDGE_MILK_POSITION,
+  KITCHEN_FRIDGE,
+  KITCHEN_OVEN,
+  OVEN_PIE_POSITION,
+  YARD_SAMOVAR_OBJECT,
+  isForageable,
+  isStage4Item,
+  samovarTapAt,
+} from "../../shared/stage4Objects";
 import { HEAD_HEIGHT } from "../camera";
 import { clampWalkable, pathEndYaw, pathLength, planPath, pointAlong, yawTo } from "../path";
 import { isActor, isMark, isProp, otherActor } from "../validate";
 import {
   ACTORS,
   type CompileContext,
+  addFx,
   dist,
   MAX_LOCO_S,
   nearestMarkWithin,
@@ -100,6 +112,9 @@ export function approachPoint(ctx: CompileContext, a: ActorId, id: string, t: nu
     return contact ? [...contact.position] : null;
   }
   if (id === "cupboard" || (isProp(id) && ctx.ws.props[id]?.at === "cupboard")) return [...KITCHEN_CUPBOARD.approach];
+  if (id === "fridge" || (isProp(id) && ctx.ws.props[id]?.at === "fridge")) return [...KITCHEN_FRIDGE.approach];
+  if (id === "oven" || (isProp(id) && ctx.ws.props[id]?.at === "oven")) return [...KITCHEN_OVEN.approach];
+  if (id === "samovar") return [...YARD_SAMOVAR_OBJECT.approach];
   if (id === "house_living" && (a === "masha" || a === "bear") && ctx.ws.actors[a].posture !== "sit") return armchairApproach(a);
   if (isMark(id)) return spread(ctx, a, standPos(id), t);
   if (isActor(id)) {
@@ -125,7 +140,7 @@ export function approachPoint(ctx: CompileContext, a: ActorId, id: string, t: nu
   if (isProp(id)) {
     const at = ctx.ws.props[id]?.at;
     if (at && isMark(at)) {
-      if (isCarrot(id) || id === "ball") return carrotApproach(ctx, a, id, at, !!ctx.ws.props[id].planted);
+      if (isForageable(id) || isStage4Item(id) || id === "ball") return carrotApproach(ctx, a, id, at, !!ctx.ws.props[id].planted);
       if (isInteriorMark(at)) {
         const surface = propPlacementAtMark(id, at).pos;
         const target: Vec2 = [surface[0], surface[2]];
@@ -155,18 +170,42 @@ export function carrotApproach(ctx: CompileContext, a: ActorId, item: PropId, ma
     const contact = kitchenContainerApproach(mark, a);
     if (contact) return [...contact.position];
   }
-  const placement = propPlacementInState(item, { ...(ctx.ws.props[item]?.at === mark ? ctx.ws.props[item] : {}), at: mark, planted });
+  if (mark === "fridge") return [...KITCHEN_FRIDGE.approach];
+  if (mark === "oven") return [...KITCHEN_OVEN.approach];
+  if (mark === "samovar") return [...YARD_SAMOVAR_OBJECT.approach];
+  const slot = isPlacementSurface(mark) && ctx.ws.props[item]?.at !== mark && !(item === "ball" && mark === "bench")
+    ? findFreeSurfaceSlot(mark, ctx.ws, item)
+    : null;
+  const placement = slot
+    ? formatSurfacePlacement(item, mark, slot)
+    : propPlacementInState(item, { ...(ctx.ws.props[item]?.at === mark ? ctx.ws.props[item] : {}), at: mark, planted });
   const grip = propGripWorld(placement.pos, placement.rot, item === "ball" ? [0, 0.15, 0] : PROP_CONTACTS[item].point);
   const reach = CHARACTER_REACH[a];
   if (item === "ball") grip[1] -= 0.15;
   const me = ctx.ws.actors[a].pos;
-  const yaw = isCarrot(item) || item === "ball" ? Math.PI : yawTo(me, [grip[0], grip[2]], ctx.ws.actors[a].facing);
+  const yaw = isCarrot(item) || item === "ball"
+    ? Math.PI
+    : mark === "table"
+      ? yawTo(MARKS.table.pos, [grip[0], grip[2]], Math.PI)
+      : yawTo(me, [grip[0], grip[2]], ctx.ws.actors[a].facing);
   const lead = reach.shoulder[1] < 0.9 ? 0.15 : reach.length * 0.35;
   const c = Math.cos(yaw);
   const s = Math.sin(yaw);
-  const dest: Vec2 = [grip[0] - c * reach.shoulder[0] - s * (reach.shoulder[2] + lead), grip[2] + s * reach.shoulder[0] - c * (reach.shoulder[2] + lead)];
+  let dest: Vec2 = [grip[0] - c * reach.shoulder[0] - s * (reach.shoulder[2] + lead), grip[2] + s * reach.shoulder[0] - c * (reach.shoulder[2] + lead)];
   if (mark === "bench") dest[1] = yaw === 0 ? Math.min(dest[1], 2.73) : Math.max(dest[1], item === "ball" ? 3.46 : 3.24);
   if (mark === "garden" && planted) dest[1] = Math.max(dest[1], reach.shoulder[1] < 0.45 ? -5.35 : -5.29); // feet stay outside the raised bed's front board
+  if (mark === "bush") dest[1] = Math.min(dest[1], 6.42);
+  if (mark === "big_tree") dest[1] = Math.max(dest[1], -9.35);
+  if (mark === "table") {
+    const centre = MARKS.table.pos;
+    const dx = dest[0] - centre[0];
+    const dz = dest[1] - centre[1];
+    const length = Math.hypot(dx, dz);
+    const minClear = 1.15;
+    if (length < minClear) {
+      dest = [centre[0] + (dx / Math.max(length, 1e-3)) * minClear, centre[1] + (dz / Math.max(length, 1e-3)) * minClear];
+    }
+  }
   return dest;
 }
 
@@ -406,6 +445,103 @@ export function cupboardAction(ctx: CompileContext, a: ActorId, t: number, to: n
   record(ctx, a, t + dur);
   ctx.cupboardFree = t + dur;
   cupboardShot(ctx, start, t + dur);
+  return t + dur;
+}
+
+export function fridgeAction(ctx: CompileContext, a: ActorId, t: number, to: number, emotion: Emotion): number {
+  t = Math.max(t, ctx.fridgeFree);
+  const st = ctx.ws.actors[a];
+  if (dist(st.pos, KITCHEN_FRIDGE.approach) > 0.04) t = locomote(ctx, a, t, "walk_to", [...KITCHEN_FRIDGE.approach], emotion, "fridge");
+  const start = t;
+  t = facePartner(ctx, a, t, KITCHEN_FRIDGE.center, emotion);
+  const from = ctx.ws.objects?.kitchen_fridge ?? 0;
+  const changed = Math.abs(to - from) > 0.001;
+  const dur = changed ? KITCHEN_FRIDGE.duration : 0.5;
+  pushClip(ctx, a, t, dur, changed ? (to ? "open" : "close") : "idle", emotion, {
+    from: v2(st.pos),
+    facing: st.facing,
+    posture: "stand",
+    item: st.holding ?? undefined,
+    target: "fridge",
+    lookAt: FRIDGE_MILK_POSITION,
+    objectFrom: from,
+    objectTo: to,
+  });
+  if (changed) {
+    ctx.objectCues.push({ object: "kitchen_fridge", start: t + 0.3, dur: dur - 0.6, from, to });
+    ctx.extraSfx.push({ t: t + 0.3, id: "door_creak", pos: KITCHEN_FRIDGE.center });
+  }
+  ctx.ws.objects = { house_door: 0, ...ctx.ws.objects, kitchen_fridge: to };
+  st.mark = "fridge";
+  record(ctx, a, t + dur);
+  ctx.fridgeFree = t + dur;
+  const key: CamKey = { pos: [-11.5, 2.7, -9.8], look: [KITCHEN_FRIDGE.center[0], 1.35, KITCHEN_FRIDGE.center[1]], fov: 48, location: "house" };
+  ctx.doorShots.push({ start, dur: t + dur - start, shot: "medium", from: key, to: key, overridden: true });
+  return t + dur;
+}
+
+export function ovenAction(ctx: CompileContext, a: ActorId, t: number, to: number, emotion: Emotion): number {
+  t = Math.max(t, ctx.ovenFree);
+  const st = ctx.ws.actors[a];
+  if (dist(st.pos, KITCHEN_OVEN.approach) > 0.04) t = locomote(ctx, a, t, "walk_to", [...KITCHEN_OVEN.approach], emotion, "oven");
+  const start = t;
+  t = facePartner(ctx, a, t, KITCHEN_OVEN.center, emotion);
+  const from = ctx.ws.objects?.kitchen_oven ?? 0;
+  const changed = Math.abs(to - from) > 0.001;
+  const dur = changed ? KITCHEN_OVEN.duration : 0.5;
+  pushClip(ctx, a, t, dur, changed ? (to ? "open" : "close") : "idle", emotion, {
+    from: v2(st.pos),
+    facing: st.facing,
+    posture: "stand",
+    item: st.holding ?? undefined,
+    target: "oven",
+    lookAt: OVEN_PIE_POSITION,
+    objectFrom: from,
+    objectTo: to,
+  });
+  if (changed) {
+    ctx.objectCues.push({ object: "kitchen_oven", start: t + 0.25, dur: dur - 0.5, from, to });
+    ctx.extraSfx.push({ t: t + 0.25, id: "door_creak", pos: KITCHEN_OVEN.center });
+  }
+  ctx.ws.objects = { house_door: 0, ...ctx.ws.objects, kitchen_oven: to };
+  st.mark = "oven";
+  record(ctx, a, t + dur);
+  ctx.ovenFree = t + dur;
+  const key: CamKey = { pos: [-10.0, 2.5, -10.8], look: [KITCHEN_OVEN.center[0], 0.85, KITCHEN_OVEN.center[1]], fov: 48, location: "house" };
+  ctx.doorShots.push({ start, dur: t + dur - start, shot: "medium", from: key, to: key, overridden: true });
+  return t + dur;
+}
+
+export function samovarAction(ctx: CompileContext, a: ActorId, t: number, to: number, emotion: Emotion): number {
+  t = Math.max(t, ctx.samovarFree);
+  const st = ctx.ws.actors[a];
+  if (dist(st.pos, YARD_SAMOVAR_OBJECT.approach) > 0.04) t = locomote(ctx, a, t, "walk_to", [...YARD_SAMOVAR_OBJECT.approach], emotion, "samovar");
+  const start = t;
+  t = facePartner(ctx, a, t, YARD_SAMOVAR_OBJECT.pos, emotion);
+  const from = ctx.ws.objects?.yard_samovar ?? 0;
+  const changed = Math.abs(to - from) > 0.001;
+  const dur = changed ? YARD_SAMOVAR_OBJECT.duration : 0.5;
+  const tap = samovarTapAt(to);
+  pushClip(ctx, a, t, dur, changed ? (to ? "open" : "close") : "idle", emotion, {
+    from: v2(st.pos),
+    facing: st.facing,
+    posture: "stand",
+    item: st.holding ?? undefined,
+    target: "samovar",
+    lookAt: tap,
+    objectFrom: from,
+    objectTo: to,
+  });
+  if (changed) {
+    ctx.objectCues.push({ object: "yard_samovar", start: t + 0.2, dur: dur - 0.4, from, to });
+    if (to > 0.5) addFx(ctx, "sparkles", t + 0.4, 1.2, [tap[0], tap[1] + 0.25, tap[2]]);
+  }
+  ctx.ws.objects = { house_door: 0, ...ctx.ws.objects, yard_samovar: to };
+  st.mark = "samovar";
+  record(ctx, a, t + dur);
+  ctx.samovarFree = t + dur;
+  const key: CamKey = { pos: [3.9, 2.0, 3.6], look: [YARD_SAMOVAR_OBJECT.pos[0], 1.0, YARD_SAMOVAR_OBJECT.pos[1]], fov: 40, location: "yard" };
+  ctx.doorShots.push({ start, dur: t + dur - start, shot: "medium", from: key, to: key, overridden: true });
   return t + dur;
 }
 

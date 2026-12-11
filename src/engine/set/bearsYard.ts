@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { MARKS, sceneLocationAt, type SceneLocation } from "../../shared/bible/set";
 import { KITCHEN_CUPBOARD } from "../../shared/interactiveObjects";
+import { KITCHEN_FRIDGE, KITCHEN_OVEN, YARD_SAMOVAR_OBJECT } from "../../shared/stage4Objects";
 import { pondRadius } from "../../shared/pond";
 import type { Vec3 } from "../../shared/schema";
 import {
@@ -45,6 +46,9 @@ const UNMERGED_ELEMENTS = new Set<SetElementId>(["pond", "pier", "van", "creek"]
 
 export interface SetHandle {
   setCupboard(open: number): void;
+  setFridge(open: number): void;
+  setOven(open: number): void;
+  setSamovar(open: number): void;
   setDoor(open: number): void;
   root: THREE.Group;
   assetsReady: Promise<void>;
@@ -196,10 +200,13 @@ export function buildBearsYard(mats: LookMaterials, opts: BuildSetOptions = {}):
 
   let interior: THREE.Group | null = null;
   let cupboardPanel: THREE.Object3D | undefined;
+  let fridgePanel: THREE.Object3D | undefined;
+  let ovenPanel: THREE.Object3D | undefined;
+  const samovarTap: THREE.Object3D | undefined = elements.samovar.getObjectByName("object:yard_samovar");
   let insideDoor: THREE.Group | null = null;
   let pondLocation: THREE.Group | null = null;
   let wolvesLocation: THREE.Group | null = null;
-  let latestDoorOpen = 0, latestCupboardOpen = 0, latestTime = 0, latestWindowGlow = 0, latestDayFade = 1;
+  let latestDoorOpen = 0, latestCupboardOpen = 0, latestFridgeOpen = 0, latestOvenOpen = 0, latestSamovarOpen = 0, latestTime = 0, latestWindowGlow = 0, latestDayFade = 1;
   let latestEnvTex: EnvTextures | null = null;
   const builtLocations = new Set<SceneLocation>(["yard"]);
 
@@ -218,11 +225,15 @@ export function buildBearsYard(mats: LookMaterials, opts: BuildSetOptions = {}):
       interior = buildHouseInterior(mats);
       root.add(interior);
       cupboardPanel = interior.getObjectByName("object:kitchen_cupboard");
+      fridgePanel = interior.getObjectByName("object:kitchen_fridge");
+      ovenPanel = interior.getObjectByName("object:kitchen_oven");
       insideDoor = structures.buildHouseDoor(true);
       interior.add(insideDoor);
       insideDoor.position.sub(interior.position);
       structures.updateHouseDoor(insideDoor, latestDoorOpen);
       if (cupboardPanel) { cupboardPanel.rotation.y = KITCHEN_CUPBOARD.angle * latestCupboardOpen; cupboardPanel.userData.open = latestCupboardOpen; }
+      if (fridgePanel) { fridgePanel.rotation.y = KITCHEN_FRIDGE.angle * latestFridgeOpen; fridgePanel.userData.open = latestFridgeOpen; }
+      if (ovenPanel) { ovenPanel.rotation.y = KITCHEN_OVEN.angle * latestOvenOpen; ovenPanel.userData.open = latestOvenOpen; }
       updateHouseInterior(interior, latestWindowGlow, latestTime);
       interior.updateMatrixWorld(true);
     } else if (loc === "pond") {
@@ -256,6 +267,18 @@ export function buildBearsYard(mats: LookMaterials, opts: BuildSetOptions = {}):
     setCupboard(open) {
       latestCupboardOpen = open;
       if (cupboardPanel) { cupboardPanel.rotation.y = KITCHEN_CUPBOARD.angle * open; cupboardPanel.userData.open = open; }
+    },
+    setFridge(open) {
+      latestFridgeOpen = open;
+      if (fridgePanel) { fridgePanel.rotation.y = KITCHEN_FRIDGE.angle * open; fridgePanel.userData.open = open; }
+    },
+    setOven(open) {
+      latestOvenOpen = open;
+      if (ovenPanel) { ovenPanel.rotation.y = KITCHEN_OVEN.angle * open; ovenPanel.userData.open = open; }
+    },
+    setSamovar(open) {
+      latestSamovarOpen = open;
+      if (samovarTap) { samovarTap.rotation.x = YARD_SAMOVAR_OBJECT.angle * open; samovarTap.userData.open = open; }
     },
     root,
     assetsReady: Promise.all([...extra.nature.jobs]).then(() => undefined),

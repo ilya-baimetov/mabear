@@ -132,7 +132,7 @@ export function buildKitchenShapes(materials: Record<string, THREE.MeshStandardM
   for (const x of [-.35, .35]) for (const z of [-.29, .27]) {
     box(fridge, 'Refrigerator foot', x, .075, z, .12, .15, .12, dark, .035).castShadow = false;
   }
-  function fridgeDoor(name: string, bottom: number, top: number, topRadius: number, bottomRadius: number) {
+  function fridgeDoor(parent: THREE.Object3D, name: string, bottom: number, top: number, topRadius: number, bottomRadius: number, dx: number) {
     const left = -.455, right = .455;
     const shape = new THREE.Shape();
     shape.moveTo(left + bottomRadius, bottom);
@@ -146,17 +146,23 @@ export function buildKitchenShapes(materials: Record<string, THREE.MeshStandardM
     shape.quadraticCurveTo(left, bottom, left + bottomRadius, bottom);
     const geometry = new THREE.ExtrudeGeometry(shape, {depth: .025, steps: 1, curveSegments: 16,
       bevelEnabled: true, bevelSegments: 6, bevelSize: .065, bevelThickness: .065});
-    mesh(fridge, name, geometry, enamel, 0, 0, .405);
+    mesh(parent, name, geometry, enamel, dx, 0, 0);
   }
+  box(fridge, 'Refrigerator interior cavity', 0, 1.38, .31, .84, 2.08, .22, dark, .02).castShadow = false;
+  box(fridge, 'Refrigerator milk shelf', 0, 1.36, .24, .80, .04, .34, enamel, .01).castShadow = false;
+  const fridgeHingeX = .455, fridgeHingeZ = .405;
+  const fridgeLeaf = group(fridge, 'object:kitchen_fridge', fridgeHingeX, fridgeHingeZ);
+  fridgeLeaf.userData.open = 0;
   // The sampled source supports one tall softened face. Avoid inventing a
   // contrasting freezer seam from the highlight crossing its upper shoulder.
-  fridgeDoor('Continuous crowned refrigerator door', .235, 2.545, .20, .10);
+  fridgeDoor(fridgeLeaf, 'Continuous crowned refrigerator door', .235, 2.545, .20, .10, -fridgeHingeX);
   // A projecting lever and mounts give the characteristic long handle silhouette.
   const chrome = materials.chrome ?? metal;
-  box(fridge, 'Refrigerator handle upper mount', -.35, 1.57, .515, .12, .10, .09, chrome, .024).castShadow = false;
-  box(fridge, 'Refrigerator handle lower mount', -.35, 1.18, .515, .065, .07, .065, chrome, .018).castShadow = false;
-  tube(fridge, 'Refrigerator curved vertical handle', [[-.35, 1.61, .53], [-.35, 1.54, .59],
-    [-.35, 1.31, .59], [-.35, 1.18, .55]], .029, chrome).castShadow = false;
+  box(fridgeLeaf, 'Refrigerator handle upper mount', -.35 - fridgeHingeX, 1.57, .515 - fridgeHingeZ, .12, .10, .09, chrome, .024).castShadow = false;
+  box(fridgeLeaf, 'Refrigerator handle lower mount', -.35 - fridgeHingeX, 1.18, .515 - fridgeHingeZ, .065, .07, .065, chrome, .018).castShadow = false;
+  tube(fridgeLeaf, 'Refrigerator curved vertical handle', [[-.35 - fridgeHingeX, 1.61, .53 - fridgeHingeZ], [-.35 - fridgeHingeX, 1.54, .59 - fridgeHingeZ],
+    [-.35 - fridgeHingeX, 1.31, .59 - fridgeHingeZ], [-.35 - fridgeHingeX, 1.18, .55 - fridgeHingeZ]], .029, chrome).castShadow = false;
+  fridgeLeaf.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = false; });
 
   const window = group(kitchen, 'Framed divided kitchen window', -4.50, -3.27, .367);
   const glazing = box(window, 'Window glazing', 0, 2.27, .04, .82, 1.06, .025, materials.glass);
@@ -227,9 +233,14 @@ export function buildKitchenShapes(materials: Record<string, THREE.MeshStandardM
   for (const angle of [0, Math.PI / 2]) {
     const grate = box(stove, 'Stove pot support', 0, 1.185, 0, .66, .035, .045, dark, .008); grate.rotation.y = angle; grate.castShadow = false;
   }
-  box(stove, 'Firebox door', 0, .69, .329, .29, .30, .055, metal, .025);
-  box(stove, 'Firebox recessed face', 0, .69, .36, .225, .23, .018, dark, .014).castShadow = false;
-  box(stove, 'Firebox latch', .115, .69, .39, .12, .027, .026, metal, .008).castShadow = false;
+  box(stove, 'Firebox interior cavity', 0, .68, .22, .24, .24, .18, dark, .01).castShadow = false;
+  const ovenHingeX = -.145, ovenHingeZ = .329;
+  const ovenLeaf = group(stove, 'object:kitchen_oven', ovenHingeX, ovenHingeZ);
+  ovenLeaf.userData.open = 0;
+  box(ovenLeaf, 'Firebox door', -ovenHingeX, .69, 0, .29, .30, .055, metal, .025);
+  box(ovenLeaf, 'Firebox recessed face', -ovenHingeX, .69, .36 - ovenHingeZ, .225, .23, .018, dark, .014).castShadow = false;
+  box(ovenLeaf, 'Firebox latch', .115 - ovenHingeX, .69, .39 - ovenHingeZ, .12, .027, .026, metal, .008).castShadow = false;
+  ovenLeaf.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = false; });
   box(stove, 'Lower air shutter', 0, .35, .333, .20, .065, .025, dark, .008).castShadow = false;
   // Cast-iron stove flue pipe rising behind the barrel stove at (-2.93, 2.5, -1.95) in kitchen space.
   tube(stove, 'Cast iron stove flue pipe', [

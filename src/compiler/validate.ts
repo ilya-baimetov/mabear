@@ -1,6 +1,7 @@
 // Deterministic post-validator (spec §9): hard canon/safety rules + structural clamps. Pure and idempotent
 // (validating an already-validated script yields no new hits and no errors).
 import {isCarrot} from "../shared/schema";
+import {isForageable, isStage4Item} from "../shared/stage4Objects";
 import { CHARACTERS } from "../shared/bible/characters";
 import { MARKS } from "../shared/bible/set";
 import { GRAMMAR, VERB_IMPLIED_PROP, isWolf } from "../shared/grammar";
@@ -66,13 +67,21 @@ const TARGET_SYNONYMS: Record<string, string> = {
   bowl:"kitchen_bowl",kitchen_bowl:"kitchen_bowl",миска:"kitchen_bowl",миску:"kitchen_bowl",pot:"kitchen_pot",cooking_pot:"kitchen_pot",кастрюля:"kitchen_pot",кастрюлю:"kitchen_pot",
   house_door:'door',front_door:'door',
   kitchen_cupboard:'cupboard',pantry:'cupboard',cabinet:'cupboard',honey_jar:'pantry_honey',
+  kitchen_fridge:'fridge',refrigerator:'fridge',icebox:'fridge','холодильник':'fridge','холодильника':'fridge',
+  kitchen_oven:'oven',firebox:'oven',baking_oven:'oven','духовка':'oven','духовку':'oven','печка':'oven','печь':'oven',
+  yard_samovar:'samovar',samovar:'samovar','самовар':'samovar','самовара':'samovar',
+  milk:'fridge_milk',milk_jug:'fridge_milk',pitcher:'fridge_milk','молоко':'fridge_milk','кувшин':'fridge_milk',
+  pie:'oven_pie',berry_pie:'oven_pie','пирог':'oven_pie','пирожок':'oven_pie',
+  teacup:'teacup_1',cup:'teacup_1',teacups:'teacup_1',cups:'teacup_1','чашка':'teacup_1','чашку':'teacup_1','кружка':'teacup_1',
+  berry:'berry_1',berries:'berry_1',raspberry:'berry_1',raspberries:'berry_1','ягода':'berry_1','ягоду':'berry_1','малина':'berry_1',
+  mushroom:'mushroom_1',mushrooms:'mushroom_1','гриб':'mushroom_1','грибок':'mushroom_1',
   ...NEW_CAST_ALIASES,
   house: "house_living", home: "house_living", cabin: "house_living", hut: "house_living", inside: "house_living", steps: "porch", stairs: "porch",
   yard: "clearing", lawn: "clearing", meadow: "clearing", grass: "clearing", middle: "clearing", center: "clearing",
   tree: "big_tree", pine: "big_tree", oak: "swing", lake: "pond_shore", pond: "pond_shore", water: "pond_shore", shore: "pond_shore",
   dock: "pier", jetty: "pier", river: "creek", stream: "creek", bridge: "creek", footbridge: "creek",
   forest: "path_entry", woods: "path_entry", path: "path_entry", road: "path_entry", gate: "path_entry",
-  kitchen: "house_kitchen", stove: "house_kitchen", living_room: "house_living", lounge: "house_living", armchair: "house_living", sofa: "house_living", samovar: "teapot", hive: "beehive", hives: "beehive", bees: "beehive", vegetables: "garden",
+  kitchen: "house_kitchen", stove: "house_kitchen", living_room: "house_living", lounge: "house_living", armchair: "house_living", sofa: "house_living", hive: "beehive", hives: "beehive", bees: "beehive", vegetables: "garden",
   bed: "hammock", logs: "woodpile", firewood: "woodpile", car: "van", ambulance: "van", truck: "van", bushes: "bush", shrub: "bush",
   jam: "jam_jar", honey: "honey_pot", pancake: "pancakes", pan: "frying_pan", rod: "fishing_rod", candy: "lollipop",
   flower: "flowers", can: "watering_can", flour: "flour_bag", tea: "teapot",
@@ -276,8 +285,8 @@ export function validateBeatScript(bs: BeatScript, startState: WorldState, lang:
     if (GRAMMAR[b.verb].target === "none") b.target = null;
     if (b.verb === "cook" && b.target === "house_living") b.target = "house_kitchen";
     if (b.verb === "cook" && b.target !== "house_kitchen" && b.target !== "table") b.target = null;
-    if((b.verb==='open'||b.verb==='close')&&b.target!=='door'&&b.target!=='cupboard'){
-      errors.push(`${tag}: only the house door and cupboard support ${b.verb}`);b.verb='idle';b.target=null;
+    if((b.verb==='open'||b.verb==='close')&&!['door','cupboard','fridge','oven','samovar'].includes(b.target??'')){
+      errors.push(`${tag}: only the house door, cupboard, fridge, oven and samovar support ${b.verb}`);b.verb='idle';b.target=null;
     }
     if((b.verb==='open'||b.verb==='close')&&b.target==='cupboard'&&actor!=='bear'){
       errors.push(`${tag}: only Bear can reach the upper cupboard`);b.verb='look_at';
@@ -296,9 +305,9 @@ export function validateBeatScript(bs: BeatScript, startState: WorldState, lang:
     } else if (b.item != null && VERB_IMPLIED_PROP[b.verb] !== b.item) {
       b.item = null;
     }
-    // Ball is simulated; the compiler normalizes carrots to an authored placement.
-    if (b.verb === "drop" && b.item !== "ball" && !isCarrot(b.item)) {
-      errors.push(`${tag}: drop supports only the ball or a garden carrot → shrug`);
+    // Ball is simulated; the compiler normalizes carrots and Stage 4 items to authored placement.
+    if (b.verb === "drop" && b.item !== "ball" && !isForageable(b.item) && !isStage4Item(b.item)) {
+      errors.push(`${tag}: drop supports only the ball, forageables, or Stage 4 items → shrug`);
       b.verb = "shrug"; b.item = null;
     }
     // simulate holding

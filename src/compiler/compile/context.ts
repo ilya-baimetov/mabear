@@ -8,7 +8,9 @@ import { propPlacementInState } from "../../shared/propPlacement";
 import { LOCOMOTION_VERBS } from "../../shared/grammar";
 import {
   ACTOR_IDS,
+  BERRY_IDS,
   CARROT_IDS,
+  MUSHROOM_IDS,
   isCarrot,
   type ActorClip,
   type ActorId,
@@ -29,6 +31,7 @@ import {
   type Verb,
   type WorldState,
 } from "../../shared/schema";
+import { isForageable } from "../../shared/stage4Objects";
 import type { AudioBeatEvent } from "../audioCues";
 import { HEAD_HEIGHT, type CameraBeatInfo } from "../camera";
 import { makeDialogueCue } from "../dialogue";
@@ -72,7 +75,7 @@ export const CARRIED_OK = new Set<Verb>(["idle", "wave", "clap", "point_at", "lo
 export const SLEEP_OK = new Set<Verb>(["sleep", "wake_up", "idle", "surprised", "scared", "fall_down", "yawn_stretch"]);
 /** Bear verbs that end a shoulder ride. */
 export const ENDS_CARRY = new Set<Verb>(["sit", "sleep", "exit", "fall_down", "hide", "jump", "spin", "dance", "hug", "cook", "fish", "water_plants", "angry_stomp", "chase", "run_to"]);
-export const CONSUMABLE = new Set<PropId>(["pancakes", "fish", ...CARROT_IDS, "cake", "lollipop"]);
+export const CONSUMABLE = new Set<PropId>(["pancakes", "fish", ...CARROT_IDS, ...BERRY_IDS, ...MUSHROOM_IDS, "oven_pie", "cake", "lollipop"]);
 export const LOUD_VERBS = new Set<Verb>(["fall_down", "sneeze", "laugh", "angry_stomp", "jump"]);
 /** Bear sounds that send the (cowardly) Wolves cowering. */
 export const BEAR_SCARY_EMOTES = new Set<string>(["roar_soft", "growl_soft", "huff", "grunt"]);
@@ -126,6 +129,9 @@ export interface CompileContext {
   preparationCameras: CameraBeatInfo[];
   objectCues: NonNullable<Segment["objectCues"]>;
   cupboardFree: number;
+  fridgeFree: number;
+  ovenFree: number;
+  samovarFree: number;
   kitchenContainerFree: number;
   lastCupboardShot: CameraCue | undefined;
   lastCarrotShot: { cue: CameraCue; actor: ActorId; end: number } | undefined;
@@ -172,6 +178,9 @@ export function createCompileContext(
     preparationCameras: [],
     objectCues: [],
     cupboardFree: 0,
+    fridgeFree: 0,
+    ovenFree: 0,
+    samovarFree: 0,
     kitchenContainerFree: 0,
     lastCupboardShot: undefined,
     lastCarrotShot: undefined,
@@ -332,7 +341,7 @@ export function addFx(ctx: CompileContext, id: FxId, start: number, dur: number,
 export function dropHeld(ctx: CompileContext, a: ActorId): void {
   const st = ctx.ws.actors[a];
   if (!st.holding) return;
-  ctx.ws.props[st.holding] = { at: st.mark ?? nearestMark(st.pos), ...(isCarrot(st.holding) ? { planted: false } : {}) };
+  ctx.ws.props[st.holding] = { at: st.mark ?? nearestMark(st.pos), ...(isForageable(st.holding) ? { planted: false } : {}) };
   st.holding = null;
 }
 
@@ -344,7 +353,7 @@ export function giveTo(ctx: CompileContext, a: ActorId, item: PropId): void {
   // resurrects it when a following paragraph rebuilds ownership.
   for (const other of ACTORS) if (other !== a && ctx.ws.actors[other].holding === item) ctx.ws.actors[other].holding = null;
   ctx.ws.actors[a].holding = item;
-  ctx.ws.props[item] = { at: a, ...(isCarrot(item) ? { planted: false } : {}) };
+  ctx.ws.props[item] = { at: a, ...(isForageable(item) ? { planted: false } : {}) };
 }
 
 /** Standing position at a mark: marks inside an obstacle footprint stand just outside it, opposite the facing hint

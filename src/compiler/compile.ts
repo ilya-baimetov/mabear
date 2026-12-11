@@ -12,9 +12,11 @@ import { COOKING_STATION } from "../shared/cookingStation";
 import { GRAMMAR, isWolf, LOCOMOTION_VERBS, VERB_HOME_MARK, VERB_IMPLIED_PROP } from "../shared/grammar";
 import { HOUSE_CHILD_COOK_POSITION, HOUSE_COOKING_HELPER, HOUSE_STOVE } from "../shared/houseLayout";
 import { isKitchenContainer, kitchenContainerApproach } from "../shared/kitchenContainers";
+import { findFreeSurfaceSlot, formatSurfacePlacement, isPlacementSurface } from "../shared/placementSurfaces";
 import { avoidHammock } from "../shared/physicalInteractions";
 import { PROP_CONTACTS } from "../shared/propContacts";
 import { propGripWorld, propPlacementAtMark, propPlacementInState } from "../shared/propPlacement";
+import { KITCHEN_FRIDGE, KITCHEN_OVEN, isForageable, isStage4Item } from "../shared/stage4Objects";
 import {
   isCarrot,
   type ActorClip,
@@ -70,8 +72,11 @@ import {
   cupboardShot,
   doorAction,
   facePartner,
+  fridgeAction,
   locomote,
   objectInteractionShot,
+  ovenAction,
+  samovarAction,
   seatExit,
   spread,
 } from "./compile/staging";
@@ -118,7 +123,16 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
     const anchor = prevTiming ? (b.with_previous ? prevTiming.start : prevTiming.end) : 0;
     // The doorway shot has exclusive staging until its traveller clears the
     // steps; do not perform another actor's cooking/hug unseen behind that cut.
-    let t = Math.max(anchor + b.delay_s, ctx.tracks[a].free, ctx.doorFree, ctx.cupboardFree, isKitchenContainer(container) ? ctx.kitchenContainerFree : 0);
+    let t = Math.max(
+      anchor + b.delay_s,
+      ctx.tracks[a].free,
+      ctx.doorFree,
+      ctx.cupboardFree,
+      ctx.fridgeFree,
+      ctx.ovenFree,
+      ctx.samovarFree,
+      isKitchenContainer(container) ? ctx.kitchenContainerFree : 0,
+    );
     const interacts = (b.verb === "hug" || b.verb === "carry" || b.verb === "give") && isActor(b.target);
     if (interacts && isActor(b.target)) t = Math.max(t, ctx.tracks[b.target].free);
     const beatStart = t;
@@ -174,7 +188,7 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
       dist(walkDest, st.pos) >
         (b.verb === "hug"
           ? 0.004
-          : b.item && (isCarrot(b.item) || b.item === "ball") && ["take", "put_down", "nudge"].includes(b.verb)
+          : b.item && (isForageable(b.item) || isStage4Item(b.item) || b.item === "ball") && ["take", "put_down", "nudge"].includes(b.verb)
             ? 0.04
             : cookingStation || (b.verb === "take" && isInsideHouse(...walkDest)) || (b.verb === "sit" && b.target === "house_living")
               ? 0.04
@@ -234,16 +248,20 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
       t = Math.max(facePartner(ctx, a, start, ctx.ws.actors[b.target].pos, b.emotion), facePartner(ctx, b.target, start, st.pos, b.emotion));
     }
 
-    if (b.item && (isCarrot(b.item) || b.item === "ball") && ["take", "put_down", "nudge"].includes(b.verb)) {
+    if (b.item && (isForageable(b.item) || isStage4Item(b.item) || b.item === "ball") && ["take", "put_down", "nudge"].includes(b.verb)) {
       const mark = b.verb === "put_down" || b.verb === "nudge" ? b.target : ctx.ws.props[b.item]?.at;
       if (isMark(mark)) {
-        const placement = propPlacementInState(b.item, { at: mark, planted: b.verb === "take" && ctx.ws.props[b.item].planted });
+        const placement = propPlacementInState(b.item, { ...(ctx.ws.props[b.item]?.at === mark ? ctx.ws.props[b.item] : {}), at: mark, planted: b.verb === "take" && ctx.ws.props[b.item].planted });
         const grip = propGripWorld(placement.pos, placement.rot, PROP_CONTACTS[b.item].point);
         const yaw = isKitchenContainer(mark)
           ? kitchenContainerApproach(mark, a)!.yaw
-          : isCarrot(b.item) || b.item === "ball"
-            ? Math.PI
-            : yawTo(st.pos, [grip[0], grip[2]], st.facing);
+          : mark === "fridge"
+            ? yawTo(st.pos, KITCHEN_FRIDGE.center, st.facing)
+            : mark === "oven"
+              ? yawTo(st.pos, KITCHEN_OVEN.center, st.facing)
+              : isCarrot(b.item) || b.item === "ball"
+                ? Math.PI
+                : yawTo(st.pos, [grip[0], grip[2]], st.facing);
         t = facePartner(ctx, a, t, [st.pos[0] + Math.sin(yaw), st.pos[1] + Math.cos(yaw)], b.emotion);
       }
     }
@@ -254,6 +272,22 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
       }
       t = facePartner(ctx, a, t, [st.pos[0] - 1, st.pos[1]], b.emotion);
       st.mark = "cupboard";
+    }
+    if (b.verb === "take" && b.item && ctx.ws.props[b.item]?.at === "fridge") {
+      if ((ctx.ws.objects?.kitchen_fridge ?? 0) < 0.999) {
+        ctx.repairs.push("Opened the fridge before reaching inside.");
+        t = fridgeAction(ctx, a, t, 1, b.emotion);
+      }
+      t = facePartner(ctx, a, t, KITCHEN_FRIDGE.center, b.emotion);
+      st.mark = "fridge";
+    }
+    if (b.verb === "take" && b.item && ctx.ws.props[b.item]?.at === "oven") {
+      if ((ctx.ws.objects?.kitchen_oven ?? 0) < 0.999) {
+        ctx.repairs.push("Opened the oven before reaching inside.");
+        t = ovenAction(ctx, a, t, 1, b.emotion);
+      }
+      t = facePartner(ctx, a, t, KITCHEN_OVEN.center, b.emotion);
+      st.mark = "oven";
     }
 
     if (b.verb === "clap" && st.holding && st.posture !== "carried") {
@@ -282,7 +316,17 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
     });
 
     if (b.verb === "open" || b.verb === "close") {
-      t = b.target === "cupboard" ? cupboardAction(ctx, a, t, b.verb === "open" ? 1 : 0, b.emotion) : doorAction(ctx, a, t, b.verb === "open" ? 1 : 0, b.emotion);
+      const to = b.verb === "open" ? 1 : 0;
+      t =
+        b.target === "cupboard"
+          ? cupboardAction(ctx, a, t, to, b.emotion)
+          : b.target === "fridge"
+            ? fridgeAction(ctx, a, t, to, b.emotion)
+            : b.target === "oven"
+              ? ovenAction(ctx, a, t, to, b.emotion)
+              : b.target === "samovar"
+                ? samovarAction(ctx, a, t, to, b.emotion)
+                : doorAction(ctx, a, t, to, b.emotion);
       mainDur = t - mainStart;
     } else if (isLoco) {
       let dest: Vec2;
@@ -371,13 +415,16 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
           break;
         case "take":
           item = b.item ?? undefined;
-          if (item && (isCarrot(item) || item === "ball")) {
+          if (item && (isForageable(item) || isStage4Item(item) || item === "ball")) {
             mainDur = 2.2;
             facing = st.facing;
           }
           if (b.item && ctx.ws.props[b.item]?.at === "cupboard") {
             facing = -Math.PI / 2;
             mainDur = 3.0;
+          } else if (b.item && (ctx.ws.props[b.item]?.at === "fridge" || ctx.ws.props[b.item]?.at === "oven")) {
+            facing = facingTo(ctx.ws.props[b.item].at);
+            mainDur = 2.4;
           } else if (b.item && isInteriorMark(ctx.ws.props[b.item]?.at) && !isKitchenContainer(ctx.ws.props[b.item]?.at)) {
             facing = facingTo(b.item);
           }
@@ -438,12 +485,17 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
       if (exit) facing = exit.facing;
       if (mount) facing = mount.facing;
       const pickUpAt =
-        b.verb === "take" && item && (isInteriorMark(ctx.ws.props[item]?.at) || ((isCarrot(item) || item === "ball") && isMark(ctx.ws.props[item]?.at)))
+        b.verb === "take" && item && (isInteriorMark(ctx.ws.props[item]?.at) || ((isForageable(item) || isStage4Item(item) || item === "ball") && isMark(ctx.ws.props[item]?.at)))
           ? (ctx.ws.props[item].at as MarkId)
           : undefined;
-      const exactPickup = pickUpAt && item && (isCarrot(item) || item === "ball") ? propPlacementInState(item, { ...ctx.ws.props[item], at: pickUpAt }) : null;
+      const exactPickup = pickUpAt && item && (isForageable(item) || isStage4Item(item) || item === "ball") ? propPlacementInState(item, { ...ctx.ws.props[item], at: pickUpAt }) : null;
       const putDown = b.verb === "put_down" && item && isMark(b.target) ? b.target : undefined;
-      const exactPlacement = putDown && item ? propPlacementAtMark(item, putDown) : null;
+      const surfaceSlot = putDown && item && isPlacementSurface(putDown) && !(item === "ball" && putDown === "bench")
+        ? findFreeSurfaceSlot(putDown, ctx.ws, item)
+        : null;
+      const exactPlacement = putDown && item
+        ? (surfaceSlot ? formatSurfacePlacement(item, putDown, surfaceSlot) : propPlacementAtMark(item, putDown))
+        : null;
       // Release into the pot from above its rim; a broad paw must not follow
       // the carrot to the bottom. The evaluator supplies the short free fall.
       if (exactPlacement && putDown === "kitchen_pot") exactPlacement.pos[1] += 0.32;
@@ -481,12 +533,12 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
         cupboardShot(ctx, mainStart, t);
       }
       if (isKitchenContainer(pickUpAt) || isKitchenContainer(putDown)) ctx.kitchenContainerFree = t;
-      if (item && isCarrot(item) && (pickUpAt || putDown)) objectInteractionShot(ctx, a, item, mainStart, t, (pickUpAt ?? putDown)!);
+      if (item && (isForageable(item) || isStage4Item(item)) && (pickUpAt || putDown)) objectInteractionShot(ctx, a, item, mainStart, t, (pickUpAt ?? putDown)!);
       if (item === "ball" && (pickUpAt || putDown || nudgePlacement || b.verb === "drop")) {
         objectInteractionShot(ctx, a, item, mainStart, t, pickUpAt ?? putDown ?? (nudgePlacement ? "bench" : st.mark) ?? "clearing", !!pickUpAt);
       }
 
-      applyInPlaceWorldEffects(ctx, b, a, mainStart, mainDur, t, home, posture, putDown);
+      applyInPlaceWorldEffects(ctx, b, a, mainStart, mainDur, t, home, posture, putDown, exactPlacement);
     }
 
     prevTiming = finalizeBeatEffects(ctx, {

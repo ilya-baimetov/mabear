@@ -1,7 +1,9 @@
 import { FISHING_WATER_TARGET, MARKS, OBSTACLES } from "../../shared/bible/set";
 import { hammockTiming } from "../../shared/physicalInteractions";
+import { isPlacementSurface } from "../../shared/placementSurfaces";
 import { BENCH_BALL_FALLBACK } from "../../shared/propPlacement";
-import { isCarrot, type ActorId, type Beat, type Lang, type MarkId, type Posture, type Vec2 } from "../../shared/schema";
+import { type ActorId, type Beat, type Lang, type MarkId, type Posture, type Vec2, type Vec3 } from "../../shared/schema";
+import { isForageable } from "../../shared/stage4Objects";
 import { isShouted, makeDialogueCue } from "../dialogue";
 import { clampWalkable, yawTo } from "../path";
 import { isActor, isMark } from "../validate";
@@ -37,6 +39,7 @@ export function applyInPlaceWorldEffects(
   home: MarkId | undefined,
   posture: Posture,
   putDown?: MarkId,
+  placement?: { pos: Vec3; rot: Vec3 } | null,
 ): void {
   const st = ctx.ws.actors[a];
   switch (b.verb) {
@@ -45,13 +48,19 @@ export function applyInPlaceWorldEffects(
       break;
     case "put_down":
       if (b.item && putDown) {
-        ctx.ws.props[b.item] = { at: putDown, planted: false };
+        ctx.ws.props[b.item] = {
+          at: putDown,
+          ...(isForageable(b.item) ? { planted: false } : {}),
+          ...(placement && isPlacementSurface(putDown) && !(b.item === "ball" && putDown === "bench")
+            ? { position: [...placement.pos], rotation: [...placement.rot] }
+            : {}),
+        };
         st.holding = null;
       }
       break;
     case "drop":
       if (b.item) {
-        ctx.ws.props[b.item] = { at: st.mark ?? nearestMark(st.pos) };
+        ctx.ws.props[b.item] = { at: st.mark ?? nearestMark(st.pos), ...(isForageable(b.item) ? { planted: false } : {}) };
         st.holding = null;
       }
       break;
@@ -93,14 +102,14 @@ export function applyInPlaceWorldEffects(
         if (isActor(b.target) && ctx.ws.actors[b.target].posture !== "offstage") {
           land = posAt(ctx, b.target, t);
           if (!ctx.ws.actors[b.target].holding) giveTo(ctx, b.target, item0);
-          else ctx.ws.props[item0] = { at: ctx.ws.actors[b.target].mark ?? nearestMark(land), ...(isCarrot(item0) ? { planted: false } : {}) };
+          else ctx.ws.props[item0] = { at: ctx.ws.actors[b.target].mark ?? nearestMark(land), ...(isForageable(item0) ? { planted: false } : {}) };
         } else if (isMark(b.target)) {
           land = v2(MARKS[b.target].pos);
-          ctx.ws.props[item0] = { at: b.target, ...(isCarrot(item0) ? { planted: false } : {}) };
+          ctx.ws.props[item0] = { at: b.target, ...(isForageable(item0) ? { planted: false } : {}) };
         } else {
           const f: Vec2 = [Math.sin(st.facing), Math.cos(st.facing)];
           land = clampWalkable([st.pos[0] + f[0] * 3, st.pos[1] + f[1] * 3]);
-          ctx.ws.props[item0] = { at: nearestMark(land), ...(isCarrot(item0) ? { planted: false } : {}) };
+          ctx.ws.props[item0] = { at: nearestMark(land), ...(isForageable(item0) ? { planted: false } : {}) };
         }
         const wet = b.target === "pond_shore" || b.target === "pier" || b.target === "creek";
         if (wet) {

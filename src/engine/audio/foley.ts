@@ -9,7 +9,7 @@ let stepSeed = 1;
 /** Approximate length (s) of each foley sound (mid-cue starts on play()). */
 export const FOLEY_LENGTH: Record<FoleyId, number> = {
   footstep: 0.12, footstep_heavy: 0.2, ground_thump: 0.2, landing_thud: 0.25, body_fall: 0.4, cloth_rustle: 0.25,
-  prop_pickup: 0.2, prop_putdown: 0.1, rope_creak: 0.55, sizzle_loop: 2.0, munch: 0.6, splash_small: 0.35,
+  prop_pickup: 0.2, prop_putdown: 0.1, prop_impact: 0.22, rope_creak: 0.55, sizzle_loop: 2.0, munch: 0.6, splash_small: 0.35,
   water_pour: 1.3, clap: 0.07,
 };
 
@@ -93,6 +93,30 @@ function waterPour(o: Out, t: number, gain: number): void {
   }
 }
 
+function propImpact(o: Out, surface: Surface, t: number, gain: number): void {
+  const rnd = mulberry32(stepSeed++);
+  const jitter = 0.92 + rnd() * 0.16;
+  switch (surface) {
+    case "wood":
+      tone(o, { type: "triangle", f: 240 * jitter, f2: 145 * jitter, glide: 0.05, t, dur: 0.14, peak: gain * 0.52 });
+      burst(o, { color: "white", t, dur: 0.06, filter: "bandpass", f: 980 * jitter, q: 2.2, peak: gain * 0.42 });
+      return;
+    case "dirt":
+      tone(o, { type: "sine", f: 165 * jitter, f2: 78 * jitter, glide: 0.07, t, dur: 0.14, peak: gain * 0.45 });
+      burst(o, { color: "pink", t, dur: 0.09, filter: "bandpass", f: 780 * jitter, q: 1.1, peak: gain * 0.46 });
+      return;
+    case "water":
+      burst(o, { color: "white", t, dur: 0.22, a: 0.005, filter: "bandpass", f: 1900, f2: 750, q: 1.0, peak: gain * 0.72 });
+      tone(o, { type: "sine", f: 480 * jitter, f2: 1050 * jitter, glide: 0.06, t: t + 0.03, dur: 0.08, peak: gain * 0.16 });
+      return;
+    case "grass":
+    default:
+      tone(o, { type: "sine", f: 125 * jitter, f2: 65 * jitter, glide: 0.08, t, dur: 0.15, peak: gain * 0.42 });
+      burst(o, { color: "brown", t, dur: 0.11, filter: "lowpass", f: 420 * jitter, peak: gain * 0.48 });
+      return;
+  }
+}
+
 export function renderFoley(o: Out, id: FoleyId, surface: Surface, t: number, gain = 1, heavyActor = false): void {
   const g = Math.max(0, Math.min(2, Number.isFinite(gain) ? gain : 1));
   switch (id) {
@@ -125,6 +149,9 @@ export function renderFoley(o: Out, id: FoleyId, surface: Surface, t: number, ga
     case "prop_putdown":
       tone(o, { type: "triangle", f: 320, f2: 220, glide: 0.03, t, dur: 0.1, peak: g * 0.35 });
       burst(o, { color: "white", t, dur: 0.04, filter: "bandpass", f: 1500, q: 2, peak: g * 0.3 });
+      return;
+    case "prop_impact":
+      propImpact(o, surface, t, g);
       return;
     case "rope_creak":
       ropeCreak(o, t, g);

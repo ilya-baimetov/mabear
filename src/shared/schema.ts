@@ -10,7 +10,7 @@ export const WOLF_IDS = ["wolf_a", "wolf_b"] as const;
 export const SCENE_LOCATIONS = ["yard", "house", "pond", "wolves"] as const;
 export const SceneLocationSchema = z.enum(SCENE_LOCATIONS);
 export type SceneLocation = z.infer<typeof SceneLocationSchema>;
-export const INTERACTIVE_OBJECT_IDS = ["house_door", "kitchen_cupboard"] as const;
+export const INTERACTIVE_OBJECT_IDS = ["house_door", "kitchen_cupboard", "kitchen_fridge", "kitchen_oven", "yard_samovar"] as const;
 export const InteractiveObjectIdSchema = z.enum(INTERACTIVE_OBJECT_IDS);
 export type InteractiveObjectId = z.infer<typeof InteractiveObjectIdSchema>;
 export const FIXTURE_IDS = ["garden_party", "pancake_morning", "bears_nap", "fishing_trip", "cozy_evening"] as const;
@@ -18,10 +18,12 @@ export type FixtureId = (typeof FIXTURE_IDS)[number];
 export const MARK_IDS = [
   "clearing", "porch", "door", "garden", "beehive", "swing", "pond_shore", "pier", "table",
   "bench", "woodpile", "path_entry", "big_tree", "bush", "hammock", "creek", "van", "house_kitchen", "house_living", "cupboard", "kitchen_bowl", "kitchen_pot",
+  "fridge", "oven", "samovar",
 ] as const;
 export const PROP_IDS = [
   "jam_jar", "honey_pot", "pancakes", "frying_pan", "ball", "fishing_rod", "fish", "lollipop",
   "flowers", "carrot", "broom", "book", "pillow", "bucket", "watering_can", "flour_bag", "cake", "teapot", "pantry_honey", "carrot_2", "carrot_3", "carrot_4", "carrot_5", "carrot_6", "carrot_7", "carrot_8", "carrot_9",
+  "teacup_1", "teacup_2", "berry_1", "berry_2", "berry_3", "mushroom_1", "mushroom_2", "mushroom_3", "fridge_milk", "oven_pie",
 ] as const;
 export const EMOTIONS = [
   "neutral", "happy", "excited", "mischievous", "curious", "surprised", "sad", "angry", "scared",
@@ -68,7 +70,7 @@ export const VERBS = [
 export const VISEMES = ["rest", "open_small", "open_wide", "o", "e", "frown", "grin"] as const;
 export const FOLEY_IDS = [
   "footstep", "footstep_heavy", "ground_thump", "landing_thud", "body_fall", "cloth_rustle",
-  "prop_pickup", "prop_putdown", "rope_creak", "sizzle_loop", "munch", "splash_small", "water_pour", "clap",
+  "prop_pickup", "prop_putdown", "prop_impact", "rope_creak", "sizzle_loop", "munch", "splash_small", "water_pour", "clap",
 ] as const;
 export const SURFACES = ["grass", "wood", "water", "dirt"] as const;
 export const FX_IDS = ["flour_cloud", "hearts", "sparkles", "zzz", "dust", "splash", "tears", "anger_puff"] as const;
@@ -114,6 +116,18 @@ export type Lang = z.infer<typeof LangSchema>;
 export const CARROT_IDS = ["carrot", "carrot_2", "carrot_3", "carrot_4", "carrot_5", "carrot_6", "carrot_7", "carrot_8", "carrot_9"] as const;
 export type CarrotId = typeof CARROT_IDS[number];
 export const isCarrot = (id: unknown): id is CarrotId => typeof id === "string" && (CARROT_IDS as readonly string[]).includes(id);
+
+export const TEACUP_IDS = ["teacup_1", "teacup_2"] as const;
+export type TeacupId = typeof TEACUP_IDS[number];
+export const isTeacup = (id: unknown): id is TeacupId => typeof id === "string" && (TEACUP_IDS as readonly string[]).includes(id);
+
+export const BERRY_IDS = ["berry_1", "berry_2", "berry_3"] as const;
+export type BerryId = typeof BERRY_IDS[number];
+export const isBerry = (id: unknown): id is BerryId => typeof id === "string" && (BERRY_IDS as readonly string[]).includes(id);
+
+export const MUSHROOM_IDS = ["mushroom_1", "mushroom_2", "mushroom_3"] as const;
+export type MushroomId = typeof MUSHROOM_IDS[number];
+export const isMushroom = (id: unknown): id is MushroomId => typeof id === "string" && (MUSHROOM_IDS as readonly string[]).includes(id);
 
 // ---------- 6.3 BeatScript (director output, the LLM contract) ----------
 export const BeatSchema = z.object({
@@ -207,6 +221,9 @@ const wolfStateDefault = (id: "wolf_a" | "wolf_b") =>
 export const WorldObjectsSchema = z.object({
   house_door: z.number().min(0).max(1),
   kitchen_cupboard: z.number().min(0).max(1).optional(),
+  kitchen_fridge: z.number().min(0).max(1).optional(),
+  kitchen_oven: z.number().min(0).max(1).optional(),
+  yard_samovar: z.number().min(0).max(1).optional(),
 });
 
 export const WorldStateSchema = z.object({
@@ -221,6 +238,11 @@ export const WorldStateSchema = z.object({
     const oldCarrot=props.carrot as {at?:string;planted?:boolean}|undefined;
     if(CARROT_IDS.slice(1).every(id=>!(id in props))&&oldCarrot?.at==='garden'&&oldCarrot.planted===undefined)props.carrot={...oldCarrot,planted:true};
     for(const id of CARROT_IDS)props[id]??={at:'garden',planted:true};
+    for(const id of TEACUP_IDS)props[id]??={at:'table'};
+    for(const id of BERRY_IDS)props[id]??={at:'bush',planted:true};
+    for(const id of MUSHROOM_IDS)props[id]??={at:'big_tree',planted:true};
+    props.fridge_milk??={at:'fridge'};
+    props.oven_pie??={at:'oven'};
     return props;
   }, z.record(PropIdSchema, z.object({ at: PropLocationSchema, planted:z.boolean().optional(), position:Vec3Schema.optional(), rotation:Vec3Schema.optional() }))),
 });

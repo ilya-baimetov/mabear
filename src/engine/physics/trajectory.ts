@@ -1,13 +1,15 @@
 // Deterministic Rapier trajectory simulation for character root control and ballistic props (zero Three.js).
 import RAPIER from '@dimforge/rapier3d-compat';
-import { MARKS } from '../../shared/bible/set';
+import { MARKS, sceneLocationAt, surfaceAt } from '../../shared/bible/set';
 import { PROP_REST_HEIGHT } from '../../shared/propPlacement';
 import {
   ACTOR_IDS,
   PROP_IDS,
   type ActorClip,
   type ActorId,
+  type FoleyCue,
   type PropId,
+  type Surface,
   type Timeline,
   type Vec2,
   type Vec3,
@@ -18,9 +20,11 @@ import { qaxis, qrot, qslerp } from '../motion/blend';
 import { STYLES } from '../motion/library';
 import { evaluate } from '../player/evaluate';
 import {
+  ACTOR_AVOID_GROUP,
   ACTOR_CAPSULE,
   BALL_GROUP,
   BALL_RADIUS,
+  MASHA_AVOID_GROUP,
   MASHA_CENTER,
   MASHA_GROUP,
   MASHA_HALF_HEIGHT,
@@ -97,9 +101,9 @@ export interface ReplayOptions {
   /** Main app warms the canonical cache in short tasks; tests can stay synchronous. */
   background?: boolean;
   /** Sample the actual held ball origin from the loaded rig, without rendering. */
-  sampleBall?: (frame: FrameState) => BallTransform;
+  sampleBall?: (frame: FrameState) => BallTransform | undefined;
   /** Sample any actor's held prop transform from the loaded rig, without rendering. */
-  sampleProp?: (frame: FrameState, actor: ActorId, prop: PropId) => PropTransform;
+  sampleProp?: (frame: FrameState, actor: ActorId, prop: PropId) => PropTransform | undefined;
 }
 
 export interface Sample {
@@ -218,16 +222,21 @@ export interface BallImpulse {
 export class Trajectory {
   readonly view: Timeline;
   readonly world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  private readonly colliderSurfaces = new Map<number, Surface>();
   private readonly ground: RAPIER.Collider;
   readonly samples: Sample[] = [];
   readonly releases: PropRelease[];
   readonly handoffs: number[];
   readonly propCount: number;
+  readonly collisionCues: FoleyCue[] = [];
+  private lastImpactTime = new Map<PropId, number>();
   private controller: RAPIER.KinematicCharacterController | null = null;
   private masha: RAPIER.RigidBody | null = null;
   private capsule: RAPIER.Collider | null = null;
   private activeProps = new Map<PropId, ActivePropBody>();
   private actorBlockers = new Map<ActorId, ActorBlocker>();
+  private actorAvoiders = new Map<ActorId, ActorBlocker>();
+  private initiallyOverlappingActors = new Set<ActorId>();
   private ballFromBench = false;
   private groundResistance = false;
   private previous!: FrameState;
@@ -260,7 +269,7 @@ export class Trajectory {
   ) {
     try {
       const view = (this.view = structuredClone(source));
-      this.ground = createWorldColliders(this.world);
+      this.ground = createWorldColliders(this.world, this.colliderSurfaces);
       this.world.integrationParameters.numSolverIterations = 8;
       this.world.integrationParameters.maxCcdSubsteps = 4;
       this.reason = canonicalReason;
@@ -336,6 +345,8 @@ export class Trajectory {
           this.masha = null;
           this.capsule = null;
           if (this.continuity) this.failure = this.reason;
+        } else {
+          this.initActorAvoiders(this.previous);
         }
       }
       this.samples.push(this.snapshot(0));
@@ -421,9 +432,78 @@ export class Trajectory {
     }
   }
 
+  private initActorAvoiders(frame: FrameState): void {
+    if (!this.masha) return;
+    const mp = this.masha.translation();
+    const mashaLoc = sceneLocationAt(mp.x, mp.z);
+    for (const actor of ACTOR_IDS) {
+      if (actor === 'masha') continue;
+      const cap = ACTOR_CAPSULE[actor];
+      const { enabled, pos } = this.actorCenterPos(actor, frame);
+      const body = this.world.createRigidBody(
+        RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(pos[0], pos[1], pos[2]),
+      );
+      const collider = this.world.createCollider(
+        RAPIER.ColliderDesc.capsule(cap.halfHeight, cap.radius).setCollisionGroups(ACTOR_AVOID_GROUP),
+        body,
+      );
+      const sameZone = enabled && sceneLocationAt(pos[0], pos[2]) === mashaLoc;
+      const minSep = MASHA_RADIUS + cap.radius + SKIN + 0.05;
+      const overlapping = sameZone && Math.hypot(pos[0] - mp.x, pos[2] - mp.z) < minSep;
+      if (overlapping) this.initiallyOverlappingActors.add(actor);
+      const active = sameZone && !overlapping;
+      collider.setEnabled(active);
+      this.actorAvoiders.set(actor, {
+        actor,
+        body,
+        collider,
+        radius: cap.radius,
+        halfHeight: cap.halfHeight,
+        enabled: active,
+        lastPos: pos,
+      });
+    }
+  }
+
+  private updateActorAvoiders(frame: FrameState): void {
+    if (!this.masha || this.actorAvoiders.size === 0) return;
+    const mp = this.masha.translation();
+    const mashaLoc = sceneLocationAt(mp.x, mp.z);
+    for (const [actor, avoider] of this.actorAvoiders) {
+      const { enabled, pos } = this.actorCenterPos(actor, frame);
+      const sameZone = enabled && sceneLocationAt(pos[0], pos[2]) === mashaLoc;
+      if (!sameZone) {
+        if (avoider.enabled) {
+          avoider.collider.setEnabled(false);
+          avoider.enabled = false;
+        }
+        continue;
+      }
+      if (this.initiallyOverlappingActors.has(actor)) {
+        if (Math.hypot(pos[0] - mp.x, pos[2] - mp.z) >= MASHA_RADIUS + avoider.radius + 0.15) {
+          this.initiallyOverlappingActors.delete(actor);
+        } else {
+          if (avoider.enabled) {
+            avoider.collider.setEnabled(false);
+            avoider.enabled = false;
+          }
+          continue;
+        }
+      }
+      avoider.body.setTranslation({ x: pos[0], y: pos[1], z: pos[2] }, false);
+      if (!avoider.enabled) avoider.collider.setEnabled(true);
+      avoider.enabled = true;
+      avoider.lastPos = pos;
+    }
+  }
+
   private resolvePropTransform(frame: FrameState, actor: ActorId, prop: PropId): PropTransform {
-    if (this.options.sampleProp) return this.options.sampleProp(frame, actor, prop);
-    if (actor === 'masha' && prop === 'ball' && this.options.sampleBall) return this.options.sampleBall(frame);
+    const sampled = this.options.sampleProp?.(frame, actor, prop);
+    if (sampled) return sampled;
+    if (actor === 'masha' && prop === 'ball') {
+      const sampledBall = this.options.sampleBall?.(frame);
+      if (sampledBall) return sampledBall;
+    }
     const a = frame.actors[actor];
     const lift = a.physicsRoot ? 0 : walkHeightAt(a.pos[0], a.pos[2]);
     const pf = frame.props[prop];
@@ -655,12 +735,33 @@ export class Trajectory {
     const frame = evaluate(this.view, t);
 
     if (this.masha && this.capsule && this.controller) {
+      this.updateActorAvoiders(frame);
       const p = this.masha.translation();
       const a = frame.actors.masha.pos;
       const b = this.previous.actors.masha.pos;
       this.verticalSpeed = Math.max(-20, this.verticalSpeed - 9.81 * dt);
       const wanted = { x: a[0] - (this.continuity ? p.x : b[0]), y: this.verticalSpeed * dt, z: a[2] - (this.continuity ? p.z : b[2]) };
-      this.controller.computeColliderMovement(this.capsule, wanted, undefined, MASHA_GROUP);
+      const stepDist = Math.hypot(wanted.x, wanted.z);
+      if (stepDist > 1e-4 && this.actorAvoiders.size > 0) {
+        const dirX = wanted.x / stepDist;
+        const dirZ = wanted.z / stepDist;
+        for (const avoider of this.actorAvoiders.values()) {
+          if (!avoider.enabled) continue;
+          const relX = avoider.lastPos[0] - p.x;
+          const relZ = avoider.lastPos[2] - p.z;
+          const along = relX * dirX + relZ * dirZ;
+          const avoidRange = MASHA_RADIUS + avoider.radius + 0.35;
+          if (along <= 0 || along >= avoidRange) continue;
+          const cross = dirX * relZ - dirZ * relX;
+          const clearance = MASHA_RADIUS + avoider.radius + 0.08;
+          if (Math.abs(cross) >= clearance) continue;
+          const sideSign = cross >= 0 ? -1 : 1;
+          const steer = ((clearance - Math.abs(cross)) / clearance) * stepDist * 0.85;
+          wanted.x += -dirZ * sideSign * steer;
+          wanted.z += dirX * sideSign * steer;
+        }
+      }
+      this.controller.computeColliderMovement(this.capsule, wanted, undefined, MASHA_AVOID_GROUP);
       const move = this.controller.computedMovement();
       if (this.controller.computedGrounded()) this.verticalSpeed = 0;
       const y = Math.max(MASHA_CENTER, p.y + move.y);
@@ -695,9 +796,53 @@ export class Trajectory {
       }
     }
 
+    const preVel = new Map<PropId, { x: number; y: number; z: number }>();
+    for (const [id, active] of this.activeProps) {
+      const lv = active.body.linvel();
+      preVel.set(id, { x: lv.x, y: lv.y, z: lv.z });
+    }
+
     this.world.timestep = Math.min(dt, PHYSICS_DT * 2);
     this.world.step();
     this.steps++;
+
+    for (const [id, active] of this.activeProps) {
+      const pre = preVel.get(id);
+      if (!pre) continue;
+      const lv = active.body.linvel();
+      const deltaV = Math.hypot(lv.x - pre.x, lv.y - pre.y, lv.z - pre.z);
+      if (deltaV < 0.55 || t - (this.lastImpactTime.get(id) ?? -Infinity) < 0.075) continue;
+      let bestOther: RAPIER.Collider | null = null;
+      let bestImpulse = 0;
+      this.world.contactPairsWith(active.collider, (other) => {
+        let pairImpulse = 0;
+        this.world.contactPair(active.collider, other, (manifold) => {
+          for (let i = 0; i < manifold.numContacts(); i++) pairImpulse += Math.abs(manifold.contactImpulse(i));
+        });
+        if (pairImpulse > bestImpulse) {
+          bestImpulse = pairImpulse;
+          bestOther = other;
+        }
+      });
+      if (!bestOther || bestImpulse <= 0.008) continue;
+      const pos = active.body.translation();
+      const handle = (bestOther as RAPIER.Collider).handle;
+      const surface: Surface =
+        handle === this.ground.handle
+          ? surfaceAt(pos.x, pos.z)
+          : (this.colliderSurfaces.get(handle) ?? surfaceAt(pos.x, pos.z));
+      const gain = Math.round(Math.max(0.12, Math.min(1.0, deltaV / 5.5)) * 1000) / 1000;
+      const pan = Math.round(Math.max(-0.85, Math.min(0.85, pos.x / 10)) * 1000) / 1000;
+      this.lastImpactTime.set(id, t);
+      this.collisionCues.push({
+        start: t,
+        actor: active.releaser,
+        id: surface === 'water' ? 'splash_small' : 'prop_impact',
+        surface,
+        gain,
+        pan,
+      });
+    }
 
     // Rolling resistance on grass after a ball rolls off the bench.
     const ballActive = this.activeProps.get('ball');

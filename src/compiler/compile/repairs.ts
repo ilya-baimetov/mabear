@@ -1,7 +1,9 @@
 import { isInteriorMark } from "../../shared/bible/set";
 import { GRAMMAR, LOCOMOTION_VERBS, VERB_IMPLIED_PROP } from "../../shared/grammar";
 import { isKitchenContainer, kitchenContainerApproach } from "../../shared/kitchenContainers";
-import { isCarrot, type Beat, type MarkId } from "../../shared/schema";
+import { findFreeSurfaceSlot, isPlacementSurface } from "../../shared/placementSurfaces";
+import { isBerry, isCarrot, isMushroom, type Beat, type MarkId } from "../../shared/schema";
+import { isForageable, isStage4Item } from "../../shared/stage4Objects";
 import { isActor } from "../validate";
 import {
   CARRIED_OK,
@@ -42,31 +44,37 @@ export function repairBeatInQueue(ctx: CompileContext, queue: { beat: Beat; orig
     ctx.repairs.push(`inserted enter: ${a} comes back before "${b.verb}"`);
     return "requeue";
   }
-  if (b.item && isCarrot(b.item) && ctx.ws.props[b.item]?.at === "hidden" && ["take", "eat", "give", "throw", "put_down"].includes(b.verb)) {
+  if (b.item && isForageable(b.item) && ctx.ws.props[b.item]?.at === "hidden" && ["take", "eat", "give", "throw", "put_down"].includes(b.verb)) {
     ctx.repairs.push(`The ${b.item} has already been eaten; it does not regrow.`);
     b.verb = "look_at";
-    b.target = "garden";
+    b.target = isBerry(b.item) ? "bush" : isMushroom(b.item) ? "big_tree" : "garden";
     b.item = null;
   }
-  if (b.verb === "drop" && b.item && isCarrot(b.item)) {
+  if (b.item && (b.item === "fridge_milk" || b.item === "oven_pie") && ctx.ws.props[b.item]?.at === "hidden" && ["take", "eat", "give", "throw", "put_down"].includes(b.verb)) {
+    ctx.repairs.push(`The ${b.item} has already been consumed; it does not refill.`);
+    b.verb = "look_at";
+    b.target = b.item === "fridge_milk" ? "fridge" : "oven";
+    b.item = null;
+  }
+  if (b.verb === "drop" && b.item && (isForageable(b.item) || isStage4Item(b.item))) {
     b.verb = "put_down";
     b.target = st.mark ?? nearestMark(st.pos);
-    ctx.repairs.push("Carrot drop uses a gentle authored placement at the current place; carrots are not simulated rigid bodies.");
+    ctx.repairs.push("Authored placement is used for this item at the current spot; only the ball is simulated on drop.");
   }
-  if (b.verb === "put_down" && isCarrot(b.item) && b.target === "bench" && Object.entries(ctx.ws.props).some(([id, p]) => id !== b.item && isCarrot(id) && p.at === "bench")) {
-    ctx.repairs.push("The bench carrot slot is occupied. The new carrot stays held; pick up the resting carrot or choose the garden path.");
+  if (b.verb === "put_down" && b.item && isPlacementSurface(b.target) && !(b.item === "ball" && b.target === "bench") && !findFreeSurfaceSlot(b.target, ctx.ws, b.item)) {
+    ctx.repairs.push(`All placement slots on ${b.target} are occupied. The item stays held; pick up a resting item or choose another surface.`);
     b.verb = "shrug";
     b.target = null;
     b.item = null;
   }
-  if (b.verb === "put_down" && (!b.item || !(isCarrot(b.item) || (b.item === "ball" && a === "masha" && b.target === "bench")) || st.holding !== b.item)) {
-    ctx.repairs.push("Put down needs the specific carrot (or Masha’s bench ball) in this actor’s hand.");
+  if (b.verb === "put_down" && (!b.item || !(isForageable(b.item) || isStage4Item(b.item) || (b.item === "ball" && a === "masha" && b.target === "bench")) || st.holding !== b.item)) {
+    ctx.repairs.push("Put down needs a held forageable/Stage 4 item (or Masha’s bench ball) in this actor’s hand.");
     b.verb = "shrug";
     b.target = null;
     b.item = null;
   }
-  if (b.verb === "put_down" && !["garden", "bench", "clearing", "table", "kitchen_bowl", "kitchen_pot"].includes(b.target ?? "")) {
-    ctx.repairs.push("This carrot can be placed on the garden path, bench, table, clearing, kitchen bowl or pot.");
+  if (b.verb === "put_down" && !["garden", "bench", "clearing", "table", "house_kitchen", "house_living", "kitchen_bowl", "kitchen_pot", "bush", "big_tree"].includes(b.target ?? "")) {
+    ctx.repairs.push("This item can be placed on the bench, table, kitchen, living room, garden path, clearing, bowl or pot.");
     b.verb = "shrug";
     b.target = null;
     b.item = null;
@@ -143,28 +151,32 @@ export function repairBeatInQueue(ctx: CompileContext, queue: { beat: Beat; orig
   }
 
   const heldBy = b.verb === "take" && b.item ? ctx.ws.props[b.item]?.at : undefined;
-  if (b.verb === "take" && b.item && isCarrot(b.item) && st.holding && st.holding !== b.item) {
-    ctx.repairs.push("The actor needs a free hand: put down or give the held item before picking another carrot.");
+  if (b.verb === "take" && b.item && (isForageable(b.item) || isStage4Item(b.item)) && st.holding && st.holding !== b.item) {
+    ctx.repairs.push("The actor needs a free hand: put down or give the held item before picking another item.");
     b.verb = "shrug";
     b.target = null;
     b.item = null;
   }
-  if (b.verb === "take" && b.item && isCarrot(b.item) && heldBy === a) {
-    ctx.repairs.push("This carrot is already held.");
+  if (b.verb === "take" && b.item && (isForageable(b.item) || isStage4Item(b.item) || b.item === "pantry_honey") && heldBy === a) {
+    ctx.repairs.push(`This ${b.item} is already held.`);
     b.verb = "look_at";
-    b.target = "garden";
+    b.target = isBerry(b.item)
+      ? "bush"
+      : isMushroom(b.item)
+        ? "big_tree"
+        : b.item === "pantry_honey"
+          ? "cupboard"
+          : b.item === "fridge_milk"
+            ? "fridge"
+            : b.item === "oven_pie"
+              ? "oven"
+              : "garden";
     b.item = null;
   }
-  if (b.verb === "take" && b.item === "pantry_honey" && heldBy === a) {
-    ctx.repairs.push("The single cupboard jar is already held; no second jar appears.");
+  if (b.verb === "take" && (b.item === "pantry_honey" || b.item === "fridge_milk" || b.item === "oven_pie") && heldBy === "hidden") {
+    ctx.repairs.push(`The ${b.item} is no longer available; it does not refill.`);
     b.verb = "look_at";
-    b.target = "cupboard";
-    b.item = null;
-  }
-  if (b.verb === "take" && b.item === "pantry_honey" && heldBy === "hidden") {
-    ctx.repairs.push("The cupboard jar is no longer available; the cupboard does not refill.");
-    b.verb = "look_at";
-    b.target = "cupboard";
+    b.target = b.item === "fridge_milk" ? "fridge" : b.item === "oven_pie" ? "oven" : "cupboard";
     b.item = null;
   }
   if (a !== "bear" && b.verb === "take" && heldBy === "cupboard") {
@@ -242,7 +254,7 @@ export function applyPreBeatRepairs(ctx: CompileContext, b: Beat, t: number): nu
   }
   if (
     st.holding &&
-    isCarrot(st.holding) &&
+    isForageable(st.holding) &&
     ((b.verb === "take" && b.item && b.item !== st.holding) || (VERB_IMPLIED_PROP[b.verb] && VERB_IMPLIED_PROP[b.verb] !== st.holding))
   ) {
     t = putAsideForHug(ctx, a, t, b.emotion);

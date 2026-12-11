@@ -1,5 +1,5 @@
 import {clamp01,smooth} from './math';
-import type {Vec2, Vec3, Segment} from './schema';
+import type {InteractiveObjectId, Vec2, Vec3, Segment} from './schema';
 import {houseWorld,HOUSE_KITCHEN_OFFSET} from './houseLayout';
 
 /** Left upper pantry compartment. One panel and one independently owned jar.
@@ -45,7 +45,7 @@ export function entranceSupportAt(x:number,z:number):number {
   if(Math.abs(lateral)>1.05||depth<-.25||depth>1.96)return 0;
   return .16*(smooth((1.92-depth)/.35)+smooth((1.50-depth)/.3)+smooth((1.05-depth)/.25));
 }
-export function objectOpenAt(segment:Segment,t:number,id:'house_door'|'kitchen_cupboard'):number {
+export function objectOpenAt(segment:Segment,t:number,id:InteractiveObjectId):number {
   let value=segment.startState.objects?.[id]??0;
   for(const cue of segment.objectCues??[]){
     if(cue.object!==id||t<cue.start)continue;

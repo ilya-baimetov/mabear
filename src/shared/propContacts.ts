@@ -12,4 +12,8 @@ export const PROP_CONTACTS:Record<PropId,PropGrip>={
  teapot:{point:[-.105,.075,0],radius:.009},book:{point:[0,.0175,-.065],radius:0},
  ball:{point:[0,0,0],radius:0,support:true},pillow:{point:[0,0,0],radius:0,support:true},
  flour_bag:{point:[0,0,0],radius:0,support:true},fish:{point:[-.12,.05,0],radius:.025,rotation:[0,Math.PI/2,0]},
+ teacup_1:{point:[-.055,.04,0],radius:.008},teacup_2:{point:[-.055,.04,0],radius:.008},
+ berry_1:{point:[0,.035,0],radius:.018},berry_2:{point:[0,.035,0],radius:.018},berry_3:{point:[0,.035,0],radius:.018},
+ mushroom_1:{point:[0,.07,0],radius:.022},mushroom_2:{point:[0,.07,0],radius:.022},mushroom_3:{point:[0,.07,0],radius:.022},
+ fridge_milk:{point:[-.07,.12,0],radius:.012},oven_pie:{point:[0,0,0],radius:0,support:true},
 };

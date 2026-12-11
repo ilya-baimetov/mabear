@@ -696,7 +696,14 @@ export function buildSamovar(c: BuildCtx): void {
   b.add("metal", cyl(0.035, 0.04, 0.06, 10), brass, xf([0, YARD_SAMOVAR_SPEC.height - 0.03, 0]));
   for (const s of [-1, 1]) b.add("paint", new THREE.TorusGeometry(0.05, 0.012, 6, 10, Math.PI), 0x2a2018, xf([s * 0.18, 0.28, 0], [0, 0, (s * Math.PI) / 2]));
   b.add("metal", cyl(0.012, 0.016, 0.1, 6), brass, xf([0, 0.12, R], [Math.PI / 2.4, 0, 0]));
-  b.add("paint", sph(0.02, 6, 5), 0x2a2018, xf([0, 0.16, 0.16]));
+  const tapBag = new GeoBag();
+  tapBag.add("paint", sph(0.02, 6, 5), 0x2a2018);
+  tapBag.add("metal", cyl(0.008, 0.008, 0.045, 6), brass, xf([0, 0.02, 0.012], [Math.PI / 4, 0, 0]));
+  const tapGroup = tapBag.build(c.mats, "object:yard_samovar", { cast: false });
+  tapBag.dispose();
+  tapGroup.position.set(0, 0.16, 0.16);
+  tapGroup.userData.open = 0;
+  c.dyn.push(tapGroup);
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     b.add("metal", sph(0.025, 6, 5), brass, xf([Math.cos(a) * 0.075, 0.015, Math.sin(a) * 0.075]));

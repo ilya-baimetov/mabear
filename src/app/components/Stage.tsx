@@ -5,8 +5,8 @@ import { STRINGS } from "../i18n";
 import { playback } from "../playback";
 import { getStageController, registerStageController, type StageController } from "../stageController";
 import { installDebugBridge } from "../debugBridge";
-import type { AudioEngine } from "../../engine/api";
-import type { RapierReplay } from "../../engine/physics/rapierReplay";
+import type { AudioEngine, PlaybackEvaluator } from "../../engine/api";
+import { createLazyStageReplay } from "../../engine/physics/lazyStageReplay";
 import type { Player } from "../../engine/player/player";
 import type { StageHandleEx } from "../../engine/stage";
 import { ACTOR_IDS, type ActorId, type CamKey, type DialogueCue } from "../../shared/schema";
@@ -19,6 +19,8 @@ import { castCloseup } from "../castCamera";
 import { MapPin, Maximize, Minimize, Hand, LoaderCircle, Trees, ChevronRight, Users, VolumeX } from "lucide-react";
 
 import { PORTRAITS } from "./castPortraits";
+import { actorsForTimeline, openingActorsForTimeline } from "../openingActors";
+export { actorsForTimeline, openingActorsForTimeline };
 
 export function Stage({ exploring = false }: { exploring?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -138,7 +140,7 @@ export function Stage({ exploring = false }: { exploring?: boolean }) {
     store.setStageReady(false);
     let ro: ResizeObserver | null = null;
     let stage: StageHandleEx | null = null;
-    let evaluator: RapierReplay | undefined;
+    let evaluator: PlaybackEvaluator | undefined;
     let audio: AudioEngine | null = null;
     let player: Player | null = null;
     let unregisterController: (() => void) | null = null;
@@ -172,10 +174,8 @@ export function Stage({ exploring = false }: { exploring?: boolean }) {
 
     (async () => {
       try {
-        // Supported stories use physics by default; keep a diagnostic animation control.
+        // Supported stories load Rapier physics lazily only when physics is actually required.
         const trial = new URLSearchParams(window.location.search).get("physics") !== "off";
-        const stageReplayPromise = trial ? import("../../engine/physics/stageReplay") : null;
-        stageReplayPromise?.catch(() => {});
         const [{ createStage }, { Player }, audioMod, { pickActor }] = await Promise.all([
           import("../../engine/stage"),
           import("../../engine/player/player"),
@@ -183,27 +183,13 @@ export function Stage({ exploring = false }: { exploring?: boolean }) {
           import("../../engine/pick"),
         ]);
         if (disposed || !canvas.current) return;
-        stage = await createStage(canvas.current);
+        const initialActors = openingActorsForTimeline(store.getState().timeline);
+        stage = await createStage(canvas.current, { initialActors });
         if (disposed) {
           cleanupResources();
           return;
         }
-        if (stageReplayPromise) {
-          try {
-            const [, { createStageReplay }] = await Promise.all([stage.assetsReady, stageReplayPromise]);
-            if (disposed) {
-              cleanupResources();
-              return;
-            }
-            evaluator = await createStageReplay(stage);
-          } catch (error) {
-            console.warn("Physics unavailable; using animation playback.", error);
-          }
-          if (disposed) {
-            cleanupResources();
-            return;
-          }
-        }
+        evaluator = trial ? createLazyStageReplay(stage) : undefined;
         try {
           audio = audioMod ? audioMod.createAudioEngine() : null;
         } catch {
@@ -260,10 +246,24 @@ export function Stage({ exploring = false }: { exploring?: boolean }) {
               return;
             }
             createdPlayer.castOverride = [actor];
-            createdPlayer.cameraOverride = (f) => ({
-              ...castCloseup(createdStage.rigs[actor], f.actors[actor], angle),
-              location: sceneLocationAt(f.actors[actor].pos[0], f.actors[actor].pos[2]),
-            });
+            void createdStage.ensureActor(actor).then(() => createdPlayer.markDirty());
+            createdPlayer.cameraOverride = (f) => {
+              const rig = createdStage.rigs[actor];
+              const af = f.actors[actor];
+              const loc = sceneLocationAt(af.pos[0], af.pos[2]);
+              if (!rig) {
+                return {
+                  pos: [af.pos[0] + Math.sin(af.yaw + angle) * 1.5, af.pos[1] + 1.4, af.pos[2] + Math.cos(af.yaw + angle) * 1.5],
+                  look: [af.pos[0], af.pos[1] + 1.0, af.pos[2]],
+                  fov: 35,
+                  location: loc,
+                };
+              }
+              return {
+                ...castCloseup(rig, af, angle),
+                location: loc,
+              };
+            };
           },
           wide: (pos, look, fov = 45) => {
             createdPlayer.castOverride = null;
@@ -307,7 +307,12 @@ export function Stage({ exploring = false }: { exploring?: boolean }) {
   }, []);
 
   useEffect(() => {
-    handles.current?.player.setTimeline(s.timeline, s.lang);
+    const h = handles.current;
+    if (!h) return;
+    h.player.setTimeline(s.timeline, s.lang);
+    void h.stage.ensureActors(actorsForTimeline(s.timeline)).then(() => {
+      if (handles.current === h) h.player.markDirty();
+    });
   }, [s.timeline, s.lang, ready]);
 
   // Capture actual compiled frames in the existing renderer, then restore the monitor in the

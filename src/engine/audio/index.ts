@@ -4,7 +4,7 @@
 // AudioContext time (segment offset + cue start). Without a running AudioContext (node, headless before unlock) it
 // runs "dry": the same scheduling walk on the wall clock that only counts cues. Never throws.
 import type { AudioDebug, AudioEngine } from "../api";
-import type { ActorId, CamKey, Lang, Timeline, Vec3 } from "../../shared/schema";
+import type { ActorId, CamKey, FoleyCue, Lang, Timeline, Vec3 } from "../../shared/schema";
 import { ACTOR_IDS } from "../../shared/schema";
 import { CHARACTERS } from "../../shared/bible/characters";
 import { AmbienceDirector } from "./ambience";
@@ -178,6 +178,7 @@ export function createAudioEngine(opts: AudioEngineOptions = {}): AudioEngine {
   let muted = false;
   let session: Session | null = null;
   let listener: { cam: CamKey; right: Vec3 } | null = null;
+  let extraFoley: (FoleyCue & { t: number; i: number })[] = [];
   let disposed = false;
 
   const trackTimer = (fn: () => void, ms: number, onAbort?: () => void): ReturnType<typeof setTimeout> => {
@@ -376,6 +377,20 @@ export function createAudioEngine(opts: AudioEngineOptions = {}): AudioEngine {
     for (const c of inWindow(s.flat.foley, oneShotFrom, to)) {
       if (!lateOk(c.t, FOLEY_LENGTH[c.id] ?? 0.3)) continue;
       count(s, "foley", c.i);
+      if (!o || !ctx) continue;
+      if (!listener && channels[c.actor] && Number.isFinite(c.pan)) channels[c.actor]!.pan.pan.setValueAtTime(clamp(c.pan, -1, 1), at(c.t));
+      const fo: Out = { ctx, dest: o.foley[c.actor] ?? o.foley.masha, track: trackFor(s) };
+      safe(() => renderFoley(fo, c.id, c.surface, atLate(c.t), c.gain, c.actor === "bear"));
+    }
+
+    // collision-driven foley supplied by physics simulation
+    for (const c of inWindow(extraFoley, oneShotFrom, to)) {
+      if (c.t > s.flat.duration) continue;
+      if (!lateOk(c.t, FOLEY_LENGTH[c.id] ?? 0.25)) continue;
+      const key = `extra:${c.start.toFixed(3)}:${c.actor}:${c.id}:${c.surface}`;
+      if (s.counted.has(key)) continue;
+      s.counted.add(key);
+      debug.scheduled.foley++;
       if (!o || !ctx) continue;
       if (!listener && channels[c.actor] && Number.isFinite(c.pan)) channels[c.actor]!.pan.pan.setValueAtTime(clamp(c.pan, -1, 1), at(c.t));
       const fo: Out = { ctx, dest: o.foley[c.actor] ?? o.foley.masha, track: trackFor(s) };
@@ -624,6 +639,13 @@ export function createAudioEngine(opts: AudioEngineOptions = {}): AudioEngine {
       } catch {
         /* never throw */
       }
+    },
+
+    setExtraFoley(cues: readonly FoleyCue[]): void {
+      extraFoley = (cues ?? [])
+        .filter((c) => c && Number.isFinite(c.start))
+        .map((c, i) => ({ ...c, t: c.start, i }))
+        .sort((a, b) => a.t - b.t);
     },
 
     updateListener(camera: CamKey, actors: Record<ActorId, Vec3>): void {

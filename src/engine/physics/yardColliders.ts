@@ -10,7 +10,9 @@ import {
   houseWorld,
 } from '../../shared/houseLayout';
 import { HOUSE_DOOR, KITCHEN_CUPBOARD } from '../../shared/interactiveObjects';
+import { KITCHEN_CONTAINERS } from '../../shared/kitchenContainers';
 import { POND_PIER_START } from '../../shared/pond';
+import type { Surface } from '../../shared/schema';
 import {
   PIER_HEIGHT,
   POND_BENCH_SPEC,
@@ -43,6 +45,9 @@ export {
   MASHA_GROUP,
   BALL_GROUP,
   ACTOR_BLOCKER_GROUP,
+  ACTOR_AVOID_BIT,
+  ACTOR_AVOID_GROUP,
+  MASHA_AVOID_GROUP,
   PROP_GROUP,
   actorBlockerBit,
   actorBlockerGroup,
@@ -64,11 +69,14 @@ function qfromEuler(x: number, y: number, z: number, order: 'XYZ' | 'YXZ' = 'YXZ
   ];
 }
 
-function makeStaticBuilder(world: RAPIER.World) {
-  const add = (desc: RAPIER.ColliderDesc) =>
-    world.createCollider(desc.setCollisionGroups(STATIC_GROUP).setFriction(0.8));
-  const box = (x: number, y: number, z: number, hx: number, hy: number, hz: number) =>
-    add(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z));
+function makeStaticBuilder(world: RAPIER.World, surfaces?: Map<number, Surface>, defaultSurface: Surface = 'wood') {
+  const add = (desc: RAPIER.ColliderDesc, surface: Surface = defaultSurface) => {
+    const c = world.createCollider(desc.setCollisionGroups(STATIC_GROUP).setFriction(0.8));
+    surfaces?.set(c.handle, surface);
+    return c;
+  };
+  const box = (x: number, y: number, z: number, hx: number, hy: number, hz: number, surface: Surface = defaultSurface) =>
+    add(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z), surface);
   const rotBox = (
     x: number,
     y: number,
@@ -80,16 +88,18 @@ function makeStaticBuilder(world: RAPIER.World) {
     ry: number,
     rz: number,
     order: 'XYZ' | 'YXZ' = 'YXZ',
+    surface: Surface = defaultSurface,
   ) => {
     const q = qfromEuler(rx, ry, rz, order);
     return add(
       RAPIER.ColliderDesc.cuboid(hx, hy, hz)
         .setTranslation(x, y, z)
         .setRotation({ x: q[0], y: q[1], z: q[2], w: q[3] }),
+      surface,
     );
   };
-  const cyl = (x: number, y: number, z: number, hh: number, r: number) =>
-    add(RAPIER.ColliderDesc.cylinder(hh, r).setTranslation(x, y, z));
+  const cyl = (x: number, y: number, z: number, hh: number, r: number, surface: Surface = defaultSurface) =>
+    add(RAPIER.ColliderDesc.cylinder(hh, r).setTranslation(x, y, z), surface);
   const rotCyl = (
     x: number,
     y: number,
@@ -100,22 +110,24 @@ function makeStaticBuilder(world: RAPIER.World) {
     ry: number,
     rz: number,
     order: 'XYZ' | 'YXZ' = 'XYZ',
+    surface: Surface = defaultSurface,
   ) => {
     const q = qfromEuler(rx, ry, rz, order);
     return add(
       RAPIER.ColliderDesc.cylinder(hh, r)
         .setTranslation(x, y, z)
         .setRotation({ x: q[0], y: q[1], z: q[2], w: q[3] }),
+      surface,
     );
   };
   return { add, box, rotBox, cyl, rotCyl };
 }
 
 /** Central bounded yard colliders (preserved intact for rapierReplay.test.ts). Returns the ground collider. */
-export function createYardColliders(world: RAPIER.World): RAPIER.Collider {
-  const { add, box } = makeStaticBuilder(world);
-  // groundY is identically zero throughout this bounded yard.
-  const ground = box(0, -0.2, 0, 19, 0.2, 19);
+export function createYardColliders(world: RAPIER.World, surfaces?: Map<number, Surface>): RAPIER.Collider {
+  const { add, box } = makeStaticBuilder(world, surfaces, 'wood');
+  // Ground is resolved dynamically via surfaceAt(x, z) when surfaces map is absent or for terrain.
+  const ground = box(0, -0.2, 0, 19, 0.2, 19, 'grass');
   // Round table: top, pedestal and cross feet. The capsule hits the top's rim.
   add(
     RAPIER.ColliderDesc.cylinder(0.035, YARD_TABLE_SPEC.colliderRadius).setTranslation(
@@ -158,14 +170,14 @@ export function createYardColliders(world: RAPIER.World): RAPIER.Collider {
   return ground;
 }
 
-function addFullYardColliders(world: RAPIER.World): void {
-  const { box, rotBox, cyl } = makeStaticBuilder(world);
+function addFullYardColliders(world: RAPIER.World, surfaces?: Map<number, Surface>): void {
+  const { box, rotBox, cyl } = makeStaticBuilder(world, surfaces, 'wood');
 
   // Outer ground aprons beyond [-19, 19] so far throws never fall through the floor.
-  box(0, -0.2, -33.5, 48, 0.2, 14.5);
-  box(0, -0.2, 33.5, 48, 0.2, 14.5);
-  box(-33.5, -0.2, 0, 14.5, 0.2, 19);
-  box(33.5, -0.2, 0, 14.5, 0.2, 19);
+  box(0, -0.2, -33.5, 48, 0.2, 14.5, 'grass');
+  box(0, -0.2, 33.5, 48, 0.2, 14.5, 'grass');
+  box(-33.5, -0.2, 0, 14.5, 0.2, 19, 'grass');
+  box(33.5, -0.2, 0, 14.5, 0.2, 19, 'grass');
 
   // Brass samovar resting on the round table (y = 0.78..1.25).
   cyl(
@@ -241,8 +253,8 @@ function addFullYardColliders(world: RAPIER.World): void {
   }
 }
 
-function addHouseInteriorColliders(world: RAPIER.World): void {
-  const { box, rotBox, cyl } = makeStaticBuilder(world);
+function addHouseInteriorColliders(world: RAPIER.World, surfaces?: Map<number, Surface>): void {
+  const { box, rotBox, cyl } = makeStaticBuilder(world, surfaces, 'wood');
   const hw = (lx: number, lz: number): [number, number] => houseWorld([lx, lz]);
 
   // 11 perimeter walls around HOUSE_FOOTPRINT (pushed outward by half thickness 0.10 m).
@@ -358,10 +370,16 @@ function addHouseInteriorColliders(world: RAPIER.World): void {
     const x = hh.position[0] + (i === 0 ? 0 : hh.width / 2 + hh.stepDepth * (i - 0.5));
     box(x, h / 2, hh.position[1], w / 2, h / 2, hh.depth / 2);
   }
+
+  // 14. Kitchen bowl & rear counter enamel pot containers.
+  const bowl = KITCHEN_CONTAINERS.kitchen_bowl;
+  cyl(bowl.position[0], bowl.baseY + 0.025, bowl.position[1], 0.025, bowl.radius * 0.85);
+  const pot = KITCHEN_CONTAINERS.kitchen_pot;
+  cyl(pot.position[0], pot.baseY - 0.06, pot.position[1], 0.02, pot.radius * 0.78);
 }
 
-function addPondColliders(world: RAPIER.World): void {
-  const { box, rotBox, cyl } = makeStaticBuilder(world);
+function addPondColliders(world: RAPIER.World, surfaces?: Map<number, Surface>): void {
+  const { box, rotBox, cyl } = makeStaticBuilder(world, surfaces, 'wood');
   const norm = Math.hypot(-1, 2.6);
   const dx = -1 / norm;
   const dz = 2.6 / norm;
@@ -429,8 +447,8 @@ function addPondColliders(world: RAPIER.World): void {
   );
 }
 
-function addWolvesColliders(world: RAPIER.World): void {
-  const { box, rotCyl } = makeStaticBuilder(world);
+function addWolvesColliders(world: RAPIER.World, surfaces?: Map<number, Surface>): void {
+  const { box, rotCyl } = makeStaticBuilder(world, surfaces, 'wood');
   // Wolves' ambulance van ([13, -3.2]..[15.2, 1.2], full height ~2.22 m) + front nose bumper.
   box(
     WOLVES_VAN_SPEC.center[0],
@@ -461,11 +479,11 @@ function addWolvesColliders(world: RAPIER.World): void {
 }
 
 /** Full multi-location static colliders: central + full yard, house interior, pond, wolves. Returns the yard ground collider. */
-export function createWorldColliders(world: RAPIER.World): RAPIER.Collider {
-  const ground = createYardColliders(world);
-  addFullYardColliders(world);
-  addHouseInteriorColliders(world);
-  addPondColliders(world);
-  addWolvesColliders(world);
+export function createWorldColliders(world: RAPIER.World, surfaces?: Map<number, Surface>): RAPIER.Collider {
+  const ground = createYardColliders(world, surfaces);
+  addFullYardColliders(world, surfaces);
+  addHouseInteriorColliders(world, surfaces);
+  addPondColliders(world, surfaces);
+  addWolvesColliders(world, surfaces);
   return ground;
 }

@@ -18,6 +18,9 @@ export const STATIC_GROUP = (1 << 16) | 6;
 export const MASHA_GROUP = (2 << 16) | 1;
 export const BALL_GROUP = (4 << 16) | 1;
 export const ACTOR_BLOCKER_GROUP = (8 << 16) | 4;
+export const ACTOR_AVOID_BIT = 1 << 13;
+export const ACTOR_AVOID_GROUP = (ACTOR_AVOID_BIT << 16) | 2;
+export const MASHA_AVOID_GROUP = (2 << 16) | (1 | ACTOR_AVOID_BIT);
 
 const ALL_ACTOR_BITS = ((1 << ACTOR_IDS.length) - 1) << 4;
 const ALL_BLOCKER_MASK = 8 | ALL_ACTOR_BITS;
@@ -270,6 +273,68 @@ export const PROP_COLLIDER_PROFILES: Record<PropId, PropColliderProfile> = {
     friction: 0.7,
     linearDamping: 0.4,
     angularDamping: 0.65,
+  },
+  ...(() => {
+    const teacupProfile: PropColliderProfile = {
+      shape: 'cylinder',
+      radius: 0.045,
+      halfHeight: 0.042,
+      density: 280,
+      restitution: 0.16,
+      friction: 0.68,
+      linearDamping: 0.36,
+      angularDamping: 0.62,
+    };
+    const berryProfile: PropColliderProfile = {
+      shape: 'sphere',
+      radius: 0.04,
+      halfHeight: 0.04,
+      density: 140,
+      restitution: 0.18,
+      friction: 0.65,
+      linearDamping: 0.4,
+      angularDamping: 0.65,
+    };
+    const mushroomProfile: PropColliderProfile = {
+      shape: 'cylinder',
+      radius: 0.058,
+      halfHeight: 0.068,
+      density: 150,
+      restitution: 0.12,
+      friction: 0.72,
+      linearDamping: 0.42,
+      angularDamping: 0.68,
+    };
+    return {
+      teacup_1: teacupProfile,
+      teacup_2: teacupProfile,
+      berry_1: berryProfile,
+      berry_2: berryProfile,
+      berry_3: berryProfile,
+      mushroom_1: mushroomProfile,
+      mushroom_2: mushroomProfile,
+      mushroom_3: mushroomProfile,
+    };
+  })(),
+  fridge_milk: {
+    shape: 'cylinder',
+    radius: 0.064,
+    halfHeight: 0.112,
+    density: 420,
+    restitution: 0.14,
+    friction: 0.66,
+    linearDamping: 0.34,
+    angularDamping: 0.6,
+  },
+  oven_pie: {
+    shape: 'cylinder',
+    radius: 0.165,
+    halfHeight: 0.036,
+    density: 260,
+    restitution: 0.08,
+    friction: 0.78,
+    linearDamping: 0.44,
+    angularDamping: 0.72,
   },
 };
 

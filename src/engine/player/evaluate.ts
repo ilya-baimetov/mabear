@@ -7,11 +7,16 @@ import { carryLiftRootHeight } from "../../shared/carrySupport";
 import { cookingSupportHeightAt } from "../../shared/cookingStation";
 import { LOCOMOTION_VERBS } from "../../shared/grammar";
 import { clamp, clamp01, easeInOut, lerp, lerpAngle, smooth } from "../../shared/math";
+import { isPlacementSurface } from "../../shared/placementSurfaces";
+import { isForageable, isStage4Item } from "../../shared/stage4Objects";
 import { BENCH_BALL_FALLBACK, ballOriginFromSupport, propPlacementAtMark, propPlacementInState } from "../../shared/propPlacement";
 import {
   ACTOR_IDS,
-  CARROT_IDS,
   PROP_IDS,
+  isBerry,
+  isCarrot,
+  isMushroom,
+  isTeacup,
   type ActorClip,
   type ActorId,
   type MarkId,
@@ -440,23 +445,55 @@ export function evaluate(timeline: Timeline, t: number): FrameState {
       props.ball = { visible: true, attachedTo: null, pos: p.pos, rotation: [0, 0, 0, 1] };
     }
   }
-  for (const id of CARROT_IDS) {
+  const lastEventByProp = new Map<PropId, { c: ActorClip; t: number }>();
+  const pickedProps = new Set<PropId>();
+  const potDepositByProp = new Map<PropId, ActorClip>();
+  for (const a of ACTOR_IDS) {
+    for (const c of clipsOf(seg, a)) {
+      const item = c.params.item;
+      if (!item || item === "ball") continue;
+      const mid = c.start + c.dur * 0.5;
+      if (mid > ltc) continue;
+      if (c.verb === "take" && !c.params.putDown) pickedProps.add(item);
+      if (c.params.putDown === "kitchen_pot" && c.params.putDownPosition) potDepositByProp.set(item, c);
+      if (["take", "give", "throw", "drop", "put_down"].includes(c.verb)) {
+        const prev = lastEventByProp.get(item);
+        if (!prev || mid >= prev.t) lastEventByProp.set(item, { c, t: mid });
+      }
+    }
+  }
+  for (const id of PROP_IDS) {
+    if (id === "ball") continue;
     const loc = at[id];
     if (!isMark(loc) || flights.has(id)) continue;
-    const picked = ACTOR_IDS.some((a) => clipsOf(seg, a).some((c) => c.params.item === id && c.verb === "take" && !c.params.putDown && ltc >= c.start + c.dur * 0.5));
-    const planted = loc === "garden" && !!seg.startState.props[id]?.planted && !picked;
-    const placement = propPlacementInState(id, { at: loc, planted });
-    const [x, y, z] = placement.rot;
+    const lastEvent = lastEventByProp.get(id);
+    const putDownClip = lastEvent?.c.params.putDown === loc && lastEvent.c.params.putDownPosition ? lastEvent.c : null;
+    const savedPos = !lastEvent && seg.startState.props[id]?.at === loc ? seg.startState.props[id]?.position : undefined;
+    const forageOrStage4 = isForageable(id) || isStage4Item(id);
+    if (!forageOrStage4 && !putDownClip && !(savedPos && isPlacementSurface(loc))) continue;
+
+    const homeMark = isCarrot(id) ? "garden" : isBerry(id) ? "bush" : isMushroom(id) ? "big_tree" : isTeacup(id) ? "samovar" : id === "fridge_milk" ? "fridge" : "oven";
+    const picked = pickedProps.has(id);
+    const planted = isForageable(id) && loc === homeMark && !!seg.startState.props[id]?.planted && !picked;
+
+    const placement =
+      loc === "kitchen_pot"
+        ? propPlacementInState(id, { at: loc, planted: false })
+        : putDownClip
+          ? { pos: [...putDownClip.params.putDownPosition!] as Vec3, rot: [...(putDownClip.params.putDownRotation ?? [0, 0, 0])] as Vec3 }
+          : savedPos
+            ? { pos: [...savedPos] as Vec3, rot: [...(seg.startState.props[id]?.rotation ?? [0, 0, 0])] as Vec3 }
+            : propPlacementInState(id, { at: loc, planted });
+
     if (loc === "kitchen_pot") {
-      const deposit = ACTOR_IDS.flatMap((a) => clipsOf(seg, a))
-        .filter((c) => c.params.item === id && c.params.putDown === "kitchen_pot" && c.params.putDownPosition && ltc >= c.start + c.dur * 0.5)
-        .at(-1);
+      const deposit = potDepositByProp.get(id);
       if (deposit) {
         const releaseY = deposit.params.putDownPosition![1];
         const age = ltc - deposit.start - deposit.dur * 0.5;
         placement.pos[1] = Math.max(placement.pos[1], releaseY - 4.905 * age * age);
       }
     }
+    const [x, y, z] = placement.rot;
     // Quaternion in the renderer's YXZ order, independent of the generic resting-mark snap.
     const cx = Math.cos(x / 2), sx = Math.sin(x / 2);
     const cy = Math.cos(y / 2), sy = Math.sin(y / 2);

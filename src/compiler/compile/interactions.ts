@@ -2,10 +2,12 @@ import { isInsideHouse, MARKS } from "../../shared/bible/set";
 import { CHARACTER_REACH } from "../../shared/characterReach";
 import { GRAMMAR } from "../../shared/grammar";
 import { HOUSE_KITCHEN_WORK_SHIFT, housePickupPosition, houseWorld } from "../../shared/houseLayout";
+import { findFreeSurfaceSlot, formatSurfacePlacement, isPlacementSurface } from "../../shared/placementSurfaces";
 import { avoidHammock, hammockExitPoint, hugSpacing, interactionRadius } from "../../shared/physicalInteractions";
 import { PROP_CONTACTS } from "../../shared/propContacts";
 import { propGripWorld, propPlacementAtMark } from "../../shared/propPlacement";
 import { isCarrot, type ActorId, type Emotion, type MarkId, type Vec2 } from "../../shared/schema";
+import { isForageable, isStage4Item } from "../../shared/stage4Objects";
 import { clampWalkable, pathLength, planPath, yawTo } from "../path";
 import {
   ACTORS,
@@ -74,11 +76,12 @@ export function putAsideForHug(ctx: CompileContext, a: ActorId, t: number, emoti
   const st = ctx.ws.actors[a];
   const item = st.holding;
   if (!item) return t;
-  if (isCarrot(item)) {
+  if (isForageable(item) || isStage4Item(item)) {
     const preferred = st.mark ?? nearestMark(st.pos);
-    const occupied = Object.entries(ctx.ws.props).some(([id, p]) => id !== item && isCarrot(id) && p.at === "bench");
-    const mark: MarkId = preferred === "bench" && occupied ? "clearing" : ["garden", "bench", "table", "clearing"].includes(preferred) ? preferred : "clearing";
-    const placement = propPlacementAtMark(item, mark);
+    const candidate: MarkId = ["garden", "bench", "table", "clearing", "house_kitchen", "house_living", "bush", "big_tree"].includes(preferred) ? preferred : "clearing";
+    const slot = isPlacementSurface(candidate) ? findFreeSurfaceSlot(candidate, ctx.ws, item) : null;
+    const mark: MarkId = isPlacementSurface(candidate) && !slot ? "clearing" : candidate;
+    const placement = slot && mark === candidate ? formatSurfacePlacement(item, mark, slot) : propPlacementAtMark(item, mark);
     const grip = propGripWorld(placement.pos, placement.rot, PROP_CONTACTS[item].point);
     const destination = carrotApproach(ctx, a, item, mark);
     if (dist(st.pos, destination) > 0.04) t = locomote(ctx, a, t, "walk_to", destination, emotion, mark);
@@ -95,7 +98,11 @@ export function putAsideForHug(ctx: CompileContext, a: ActorId, t: number, emoti
       lookAt: grip,
     });
     ctx.events.push({ actor: a, verb: "take", start: t, dur, emote: null, hasLine: false, sfx: null, sfxAt: t + dur * 0.5, pos: v2(st.pos), main: false });
-    ctx.ws.props[item] = { at: mark, planted: false };
+    ctx.ws.props[item] = {
+      at: mark,
+      ...(isForageable(item) ? { planted: false } : {}),
+      ...(isPlacementSurface(mark) ? { position: [...placement.pos], rotation: [...placement.rot] } : {}),
+    };
     st.holding = null;
     record(ctx, a, t + dur);
     objectInteractionShot(ctx, a, item, t, t + dur, mark);
@@ -184,7 +191,7 @@ export function putAsideBeforeInteriorPickup(ctx: CompileContext, a: ActorId, t:
  * prop in world state, so it can be picked up again in a later paragraph. */
 export function putAsideBeforeClap(ctx: CompileContext, a: ActorId, t: number, emotion: Emotion): number {
   const st = ctx.ws.actors[a];
-  if (st.holding && isCarrot(st.holding) && st.posture !== "carried") t = putAsideForHug(ctx, a, t, emotion);
+  if (st.holding && (isForageable(st.holding) || isStage4Item(st.holding)) && st.posture !== "carried") t = putAsideForHug(ctx, a, t, emotion);
   if (!st.holding || st.posture === "carried") return t;
   const item = st.holding;
   const reach = CHARACTER_REACH[a];

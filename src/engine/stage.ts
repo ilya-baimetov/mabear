@@ -50,6 +50,8 @@ export interface StageOptions {
   post?: PostQuality;
   /** load hidden test glTF character (RobotExpressive.glb) for harness diagnostics. Default: false. */
   loadTestRig?: boolean;
+  /** Actors to bake synchronously at boot; additional actors load lazily on demand via ensureActor(s). */
+  initialActors?: readonly ActorId[];
 }
 
 /** Extra handles for tools, tests and the behind-the-scenes overlay (additive to the frozen StageHandle). */
@@ -60,7 +62,11 @@ export interface StageHandleEx extends StageHandle {
   look: LookRig;
   props: PropsHandle;
   fx: FxHandle;
-  rigs: Record<ActorId, CharacterRig>;
+  rigs: Partial<Record<ActorId, CharacterRig>>;
+  /** Load & bake a character rig on demand if not yet loaded (deduplicated). */
+  ensureActor: (id: ActorId) => Promise<CharacterRig | null>;
+  /** Ensure a set of actors are loaded and attached to the stage. */
+  ensureActors: (ids: readonly ActorId[]) => Promise<void>;
   /** glTF test character (hidden) once loaded — proves the manifest's glTF path */
   testRig: () => CharacterRig | null;
   assets: () => AssetStatus[];
@@ -125,13 +131,48 @@ export async function createStage(canvas: HTMLCanvasElement, opts: StageOptions 
   scene.add(set.root);
   mark("set");
 
-  const loadedRigs = await Promise.all(ACTOR_IDS.map((id) => loadCharacter(id)));
+  const rigs: Partial<Record<ActorId, CharacterRig>> = {};
+  const pendingRigs = new Map<ActorId, Promise<CharacterRig | null>>();
+  let disposed = false;
+  let contextLost = false;
+  let lastRenderedFrame: FrameState | null = null;
+  let handle: StageHandleEx | undefined;
+  const rerenderIfIdle = () => {
+    if (lastRenderedFrame !== null && !disposed && !contextLost && handle) {
+      handle.render(lastRenderedFrame);
+    }
+  };
+  const ensureActor = (id: ActorId): Promise<CharacterRig | null> => {
+    if (rigs[id]) return Promise.resolve(rigs[id]!);
+    if (disposed) return Promise.resolve(null);
+    const existing = pendingRigs.get(id);
+    if (existing) return existing;
+    const job = loadCharacter(id)
+      .then((rig) => {
+        if (disposed) {
+          rig.dispose();
+          return null;
+        }
+        rig.root.userData.supportHeightAt = walkHeightAt;
+        scene.add(rig.root);
+        rigs[id] = rig;
+        rerenderIfIdle();
+        return rig;
+      })
+      .finally(() => {
+        pendingRigs.delete(id);
+      });
+    pendingRigs.set(id, job);
+    return job;
+  };
+  const ensureActors = async (ids: readonly ActorId[]): Promise<void> => {
+    const missing = [...new Set(ids)].filter((id) => !rigs[id]);
+    if (missing.length > 0) await Promise.all(missing.map((id) => ensureActor(id)));
+  };
+
+  const bootActors = opts.initialActors ? [...new Set(opts.initialActors)] : [...ACTOR_IDS];
+  await ensureActors(bootActors);
   mark("characters");
-  const rigs = Object.fromEntries(ACTOR_IDS.map((id, i) => [id, loadedRigs[i]])) as Record<ActorId, CharacterRig>;
-  for (const id of ACTOR_IDS) {
-    rigs[id].root.userData.supportHeightAt = walkHeightAt;
-    scene.add(rigs[id].root);
-  }
 
   const props = createProps(look.materials);
   scene.add(props.root);
@@ -144,16 +185,7 @@ export async function createStage(canvas: HTMLCanvasElement, opts: StageOptions 
   mark("props_fx");
 
   let testRig: CharacterRig | null = null;
-  let disposed = false;
-  let contextLost = false;
-  let lastRenderedFrame: FrameState | null = null;
   let readyAt = Infinity;
-  let handle: StageHandleEx;
-  const rerenderIfIdle = () => {
-    if (lastRenderedFrame !== null && !disposed && !contextLost) {
-      handle.render(lastRenderedFrame);
-    }
-  };
   const assetsReady = Promise.all([
     set.assetsReady.then(rerenderIfIdle),
     opts.loadTestRig
@@ -251,6 +283,8 @@ export async function createStage(canvas: HTMLCanvasElement, opts: StageOptions 
     props,
     fx,
     rigs,
+    ensureActor,
+    ensureActors,
     testRig: () => testRig,
     timings,
     assets: assetStatus,
@@ -350,6 +384,9 @@ export async function createStage(canvas: HTMLCanvasElement, opts: StageOptions 
       renderer.localClippingEnabled=true;
       set.setDoor(frame.objects?.house_door??0);
       set.setCupboard(frame.objects?.kitchen_cupboard??0);
+      set.setFridge(frame.objects?.kitchen_fridge ?? 0);
+      set.setOven(frame.objects?.kitchen_oven ?? 0);
+      set.setSamovar(frame.objects?.yard_samovar ?? 0);
       // actors (stand on the porch / pier / bridges)
       let swing = 0;
       let swingerId: ActorId | null = null;
@@ -498,6 +535,7 @@ export async function createStage(canvas: HTMLCanvasElement, opts: StageOptions 
     dispose() {
       disposed = true;
       lastRenderedFrame = null;
+      pendingRigs.clear();
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       for (const id of ACTOR_IDS) rigs[id]?.dispose();

@@ -1,7 +1,7 @@
 // Engine-side contracts (frozen after M1; additive changes only).
 // The engine never imports React. evaluate() is pure: same (timeline, t) → identical FrameState.
 import type * as THREE from "three";
-import type { ActorId, CamKey, Emotion, FxId, Lang, Posture, PropId, TimeOfDay, Timeline, Vec3, Viseme } from "../shared/schema";
+import type { ActorId, CamKey, Emotion, FoleyCue, FxId, Lang, Posture, PropId, TimeOfDay, Timeline, Vec3, Viseme } from "../shared/schema";
 
 /** Quaternion [x, y, z, w] — LOCAL rotation of a bone. Bones absent from the map stay at rest (T-pose). */
 export type Quat = [number, number, number, number];
@@ -95,7 +95,13 @@ export interface FxFrame {
 }
 
 export interface FrameState {
-  objects?:{house_door:number;kitchen_cupboard?:number};
+  objects?: {
+    house_door: number;
+    kitchen_cupboard?: number;
+    kitchen_fridge?: number;
+    kitchen_oven?: number;
+    yard_samovar?: number;
+  };
   t: number;
   segmentIndex: number;
   /** segment-local time */
@@ -135,6 +141,9 @@ export interface FaceRig {
 export interface PlaybackEvaluator {
   setTimeline(timeline: Timeline): void;
   evaluate(view: Timeline, t: number): FrameState;
+  collisionCues?(): readonly FoleyCue[];
+  setOnUpdate?(cb: (() => void) | null): void;
+  inspect?(view: Timeline, t: number): unknown;
   dispose(): void;
 }
 
@@ -188,6 +197,8 @@ export interface AudioEngine {
   setMuted(m: boolean): void;
   /** update spatialization each frame (camera + actor world positions) */
   updateListener(camera: CamKey, actors: Record<ActorId, Vec3>): void;
+  /** supply additional dynamic foley cues (e.g. collision impacts computed asynchronously) */
+  setExtraFoley?(cues: readonly FoleyCue[]): void;
   dispose(): void;
 }
 
