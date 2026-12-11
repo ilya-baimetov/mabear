@@ -1,0 +1,17 @@
+{
+  "_comment": "One entry per model. mode=cli: prompt goes to the command's stdin, stdout is the reply. mode=manual: the script writes <model>.prompt.md, you paste it into the app and save the reply as <model>.md, then re-run. Flags below are examples: check them against each CLI's current docs. Keep every model read-only.",
+  "models": {
+    "opus": {
+      "mode": "cli",
+      "cmd": ["claude", "-p", "--model", "claude-opus-5-5", "--allowedTools", "WebSearch", "WebFetch", "Read", "Grep", "Glob"],
+      "timeoutSec": 1800
+    },
+    "astra": {
+      "mode": "manual",
+      "_example_if_codex": ["codex", "exec", "--skip-git-repo-check", "-"]
+    },
+    "neon": {
+      "mode": "manual"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+debate.config.json
+runs/**/*.prompt.md
+runs/**/*.stderr.txt
