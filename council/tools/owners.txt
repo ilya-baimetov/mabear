@@ -1,0 +1,11 @@
+S1 A
+S2 C
+S3 B
+S4 B
+S5 B
+S6 A
+S7 C
+S8 B
+S9 A
+S10 A
+S11 C
