@@ -22,6 +22,15 @@ npx wrangler dev --config wrangler.test.toml --port 8787 --var MOCK_DIRECTOR:1 -
 
 Open `/login` on the local app and use the test-only password above. Production credentials are never needed for the automated suite.
 
+To use the real story director locally (Gemma 4 on Cloudflare Workers AI, the same model as the live app), run the Worker with the main config. Workers AI always runs on Cloudflare, so `wrangler dev` sends director calls to the account you are logged in to (`npx wrangler login` once); local and live share that account's free 10,000 Neurons/day (about 180 paragraphs with Gemma):
+
+```sh
+npm run build
+npx wrangler dev --port 8787 --var DEMO_PASSWORD:local-demo --var SESSION_SECRET:local-demo-only
+```
+
+`DIRECTOR_MODEL` (or the model buttons in Behind the scenes) switches to `qwen3.8-27b`, `glm-4.7-flash`, or the Claude models (`claude-opus-5-5` needs `ANTHROPIC_API_KEY` and is paid per token).
+
 ## Verify
 
 ```sh

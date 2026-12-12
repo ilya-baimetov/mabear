@@ -388,7 +388,12 @@ export type Remix = z.infer<typeof RemixSchema>;
 export const DEFAULT_REMIX: Remix = { cameraSeed: 0, timeOfDay: null, musicMood: null };
 
 // ---------- 8.1 Director endpoint ----------
-export const DIRECTOR_MODELS = ["claude-opus-5-5", "claude-haiku-5-5"] as const;
+/** Free-allowance open-weight directors on Cloudflare Workers AI (additive, Dec 2026; see worker/workersAi.ts). */
+export const WORKERS_AI_DIRECTOR_MODELS = ["gemma-4-26b-a4b", "glm-4.7-flash", "qwen3.8-27b"] as const;
+export type WorkersAiDirectorModel = (typeof WORKERS_AI_DIRECTOR_MODELS)[number];
+export const DIRECTOR_MODELS = ["claude-opus-5-5", "claude-haiku-5-5", ...WORKERS_AI_DIRECTOR_MODELS] as const;
+/** The director used when neither the request nor DIRECTOR_MODEL names one. */
+export const DEFAULT_DIRECTOR_MODEL: (typeof DIRECTOR_MODELS)[number] = "gemma-4-26b-a4b";
 export const DirectorModelSchema = z.enum(DIRECTOR_MODELS);
 export type DirectorModel = z.infer<typeof DirectorModelSchema>;
 

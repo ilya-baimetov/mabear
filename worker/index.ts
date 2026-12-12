@@ -3,6 +3,7 @@
 import { checkPassword, clearSessionCookieHeader, getSessionCookie, isAuthenticated, loginPage, sessionCookieHeader, signSession } from "./auth";
 import { directLimiter, loginLimiter, rateLimitResponse, type RateLimiter } from "./rateLimit";
 import { handleDirect, type DirectorDeps } from "./direct";
+import type { AiBinding } from "./workersAi";
 
 export interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
@@ -10,6 +11,8 @@ export interface AssetsBinding {
 
 export interface Env {
   ASSETS: AssetsBinding;
+  /** Workers AI (wrangler.toml `[ai]`): the default director. */
+  AI?: AiBinding;
   ANTHROPIC_API_KEY?: string;
   DEMO_PASSWORD?: string;
   SESSION_SECRET?: string;
