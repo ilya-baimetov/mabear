@@ -1,0 +1,58 @@
+[
+  {
+    "path": "/",
+    "status": 302,
+    "location": "/login",
+    "contentType": null,
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  {
+    "path": "/reconstruction/",
+    "status": 302,
+    "location": "/login",
+    "contentType": null,
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  {
+    "path": "/reconstruction/comparison.jpg",
+    "status": 302,
+    "location": "/login",
+    "contentType": null,
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  {
+    "path": "/reconstruction/camera-path.mp4",
+    "status": 302,
+    "location": "/login",
+    "contentType": null,
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  {
+    "path": "/reconstruction/summary.json",
+    "status": 302,
+    "location": "/login",
+    "contentType": null,
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  {
+    "path": "/login",
+    "status": 200,
+    "location": null,
+    "contentType": "text/html; charset=utf-8",
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  {
+    "path": "/api/health",
+    "status": 200,
+    "location": null,
+    "contentType": "application/json",
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  }
+]

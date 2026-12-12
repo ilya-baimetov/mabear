@@ -1,0 +1,41 @@
+> mabear@0.1.0 deploy
+> wrangler deploy --strict --message fcdada2: Publish yard alignment and masking experiment review
+
+
+ ⛅️ wrangler 4.157.0 (update available 4.173.1)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 215 files from the assets directory /Users/ilya.baimetov/Projects/mabear/dist
+🌀 Starting asset upload...
+🌀 Found 13 new or modified static assets to upload. Proceeding with upload...
++ /reconstruction/review.js
++ /reconstruction/view-053.jpg
++ /reconstruction/view-049.jpg
++ /reconstruction/view-007.jpg
++ /reconstruction/camera-path.mp4
++ /reconstruction/summary.json
++ /reconstruction/view-038.jpg
++ /reconstruction/view-019.jpg
++ /reconstruction/comparison.jpg
++ /reconstruction/index.html
++ /reconstruction/mask-review.jpg
++ /reconstruction/view-044.jpg
++ /reconstruction/coverage.jpg
+Asset upload failed. Retrying... 1 of 5 attempts.
+
+Uploaded 4 of 13 assets
+Uploaded 9 of 13 assets
+Uploaded 13 of 13 assets
+✨ Success! Uploaded 13 files (186 already uploaded) (2.59 sec)
+
+Total Upload: 2228.09 KiB / gzip: 380.88 KiB
+Worker Startup Time: 38 ms
+Your Worker has access to the following bindings:
+Binding                             Resource
+env.MASHA_SPEECH (MashaSpeech)      Durable Object
+env.ASSETS                          Assets
+
+Uploaded mabear-storybook (6.94 sec)
+Deployed mabear-storybook triggers (0.63 sec)
+  https://mabear-storybook.ilya-baimetov.workers.dev
+Current Version ID: f234b181-e10e-46a9-8937-997a9dec36f1

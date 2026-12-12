@@ -1,0 +1,52 @@
+[
+  {
+    "id": "de74c642-4d8b-4101-a273-f3ef7d3664cc",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "ilya.baimetov@gmail.com",
+    "annotations": {
+      "workers/message": "4fa3eaf: Move Mabear sign-in into Storybook",
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "96e8d6a8-f4a5-4a04-a87f-24500a58e6ce",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-12-08T08:59:41.452989Z"
+  },
+  {
+    "id": "87fc3e0c-c7c2-4fdf-9440-61ac3e1ec519",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "ilya.baimetov@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "acf93fc8-3efc-4fc7-8c6a-fd9c1e4b8bc8",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-12-11T08:10:35.280147Z"
+  },
+  {
+    "id": "7ed525d5-bf5c-4154-b0b5-f3bce86e894c",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "ilya.baimetov@gmail.com",
+    "annotations": {
+      "workers/message": "fcdada2: Publish yard alignment and masking experiment review",
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "f234b181-e10e-46a9-8937-997a9dec36f1",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-12-12T01:06:22.615449Z"
+  }
+]

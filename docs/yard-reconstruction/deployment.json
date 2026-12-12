@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-12-12T01:07:22.874985+00:00",
+  "deployedAt": "2026-12-12T01:06:22.615449Z",
+  "releaseSourceCommit": "fcdada2311d410459af9fc52e9fc26877aea5bfc",
+  "branch": "main",
+  "repository": "https://github.com/ilya-baimetov/mabear",
+  "worker": "mabear-storybook",
+  "versionId": "f234b181-e10e-46a9-8937-997a9dec36f1",
+  "trafficPercent": 100,
+  "url": "https://mabear-storybook.ilya-baimetov.workers.dev/reconstruction/",
+  "previousVersionId": "acf93fc8-3efc-4fc7-8c6a-fd9c1e4b8bc8",
+  "scope": "Password-gated experiment review, images, video and summary. Playable animation environment unchanged.",
+  "validation": {
+    "build": "passed",
+    "typecheck": "passed",
+    "dryRun": "passed",
+    "bridgeTests": "8 tests across 2 files passed",
+    "localChrome": "All six view selections, all images decoded, video playback, mobile overflow check; zero page/asset errors",
+    "liveChrome": "Existing signed-in Chrome session; review displayed; Garden selection changed image and image loaded; video reached 6 seconds, 768x432, error null; restored facade selection and kept review tab open",
+    "anonymousAccess": "Page, image, video and JSON redirect to /login; login returns 200",
+    "liveWholeAppRegression": "Not rerun; no playable app or Worker source changed"
+  },
+  "modalUsage": "Reported combined $1.57541989; $0 billed; provisional; all apps stopped, zero containers. No jobs launched for publication.",
+  "limitations": [
+    "Partial yard only; overhead views not registered",
+    "Source geometry and checkpoint artifacts stay local/Modal; curated media is committed",
+    "No interactive splat renderer, collision mesh or scenery replacement"
+  ],
+  "assetSha256": {
+    "reconstruction/camera-path.mp4": "ff49ad78f8b106bb61e73f530b8672dbf4fa7c6a194bf41749acb1f129b63ced",
+    "reconstruction/comparison.jpg": "8d8e1313dc97dc98b63dc4b7e6f38b60cb2cfe20b70dc3f6456586dd94f21a2f",
+    "reconstruction/coverage.jpg": "02c9a756d06979110febb8b66e235c17043d71f1e4ffcb7ae6a2d87890220ea6",
+    "reconstruction/index.html": "f9d1ebd598ab577449c1068377d0ed54dd0c2c1dca67a270812afeb071a3ccd8",
+    "reconstruction/mask-review.jpg": "f519d0477aeeb7ec07d3ac9df88c3f239c3690c9bf5fb8a72300f62792e62201",
+    "reconstruction/review.js": "7047ccc339dc97f8cffebbd039a1855dac79099a8704fd23bff1a84153e047c2",
+    "reconstruction/summary.json": "62305c9bef58412896c648d0accafc38d4c6a2233a7a25d304afb05da3a284a5",
+    "reconstruction/view-007.jpg": "60ce7c6c91beb92c73a577a0898716751c268e1a53e3e293d3b554bc3fd2cfd0",
+    "reconstruction/view-019.jpg": "0be4fa297e68f8f8d590be35e1ff5e95f8b1198a67381de7a15d7e16c99e420b",
+    "reconstruction/view-038.jpg": "024dce5eefc1c28bdeb4a444ec023c73b764362f8d3c45aaf42242cf1e8c47fd",
+    "reconstruction/view-044.jpg": "e4090e5291e9c26be2b0217f8220eddc787310addaab44cd3c08f27d960caabf",
+    "reconstruction/view-049.jpg": "a5df362ef69ad435948d19bdbca54d58e5a66c9275b7b4437189f6a3185ba15f",
+    "reconstruction/view-053.jpg": "83f41514e562a193dfbff30ffe038247e0c0a7913c7d2c1e6d43b077f5d680d5"
+  }
+}

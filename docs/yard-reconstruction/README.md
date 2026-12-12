@@ -18,3 +18,5 @@ The runtime assets are committed so `npm run build` reproduces the deployment wi
 Validation: production build and application/Worker typecheck; Wrangler deployment dry run; existing bridge/access-control tests; Google Chrome review at desktop and mobile widths, all six view selections, video metadata/playback and zero page/asset errors. See `validation/` and the deployment record for exact results.
 
 Published review data is a snapshot: combined reported Modal usage $1.57541989, $0 billed, including earlier experiments; billing may settle later. All experiment apps were stopped and no containers remained. The $24 workspace cap was retained. No additional Modal work was launched for publishing.
+
+Published: [live review](https://mabear-storybook.ilya-baimetov.workers.dev/reconstruction/), using the existing Storybook session. [Deployment record](deployment.json) identifies the release commit, live version and checks.
