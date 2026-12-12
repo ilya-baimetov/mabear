@@ -1,0 +1,1207 @@
+{
+  "frames": [
+    {
+      "name": "0004.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 8,
+      "t": 22.84,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s008_t0022.84.jpg",
+      "camera_motion": true,
+      "p_empty": 0.275,
+      "sha256": "aaf8f847428c8748c2023b92f2e38b3cb0d8e39e9d1a6c6a1eb6c94971df3ddc",
+      "original_full_index": 4,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.27,
+          0.8,
+          1
+        ]
+      ],
+      "mask_sha256": "98ec109756436f870ff32fc2be8a31c0674971e5c7d742aa35d0c0fbec974378",
+      "masked_fraction": 0.22020640432098765,
+      "split": "train"
+    },
+    {
+      "name": "0005.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 8,
+      "t": 23.17,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s008_t0023.17.jpg",
+      "camera_motion": true,
+      "p_empty": 0.115,
+      "sha256": "2515e44ef7606dc9912df2dceca2c7d2443a876ba570a1c8bb682a29cdb7cb2f",
+      "original_full_index": 5,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.27,
+          0.8,
+          1
+        ]
+      ],
+      "mask_sha256": "98ec109756436f870ff32fc2be8a31c0674971e5c7d742aa35d0c0fbec974378",
+      "masked_fraction": 0.22020640432098765,
+      "split": "train"
+    },
+    {
+      "name": "0012.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 45,
+      "t": 108.4,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s045_t0108.40.jpg",
+      "camera_motion": true,
+      "p_empty": 0.289,
+      "sha256": "cd42b2dddcd679a708bff61eed2b407d506fa431ea95caa503cf20a5a1ee4968",
+      "original_full_index": 12,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.35,
+          0.57,
+          1
+        ]
+      ],
+      "mask_sha256": "2939ebfc2e27b59f9fadee0975f689796660621029fffc0c0a486610064896e2",
+      "masked_fraction": 0.385883487654321,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "0013.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 45,
+      "t": 108.73,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s045_t0108.73.jpg",
+      "camera_motion": true,
+      "p_empty": 0.371,
+      "sha256": "7ef23da763b3cba397a85846c9acff9c9d3ab4e40f8b272728f88c8d560bc38b",
+      "original_full_index": 13,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.35,
+          0.57,
+          1
+        ]
+      ],
+      "mask_sha256": "072f00539e9480af9e6af1cac512eee1512a8917ab5c6d8912fe5ba994f6257c",
+      "masked_fraction": 0.38078510802469134,
+      "split": "train"
+    },
+    {
+      "name": "0014.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 45,
+      "t": 109.07,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s045_t0109.07.jpg",
+      "camera_motion": true,
+      "p_empty": 0.481,
+      "sha256": "5d5f16bb6e51eb69b2844ea2b14f434de6bb5c84d1b667298afb0f1f856fc240",
+      "original_full_index": 14,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.35,
+          0.57,
+          1
+        ]
+      ],
+      "mask_sha256": "35c0849f370ad6f9840849b1ad1c0b302b83ef6bb393de08b3c7d03a775e4c03",
+      "masked_fraction": 0.38079668209876544,
+      "split": "train"
+    },
+    {
+      "name": "0015.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 45,
+      "t": 109.4,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s045_t0109.40.jpg",
+      "camera_motion": true,
+      "p_empty": 0.328,
+      "sha256": "13d5068158bade13c5dbd2c0582b8a44c5ae05381102e38c0bd9b037453560aa",
+      "original_full_index": 15,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.35,
+          0.57,
+          1
+        ]
+      ],
+      "mask_sha256": "b742a3e3ec89f90954eee59f946e661faaab40ff4ce20356ff2d73ad0ba54438",
+      "masked_fraction": 0.37104166666666666,
+      "split": "train"
+    },
+    {
+      "name": "0016.jpg",
+      "episode": "1BmcE6OFRyE",
+      "shot": 45,
+      "t": 109.73,
+      "file": "1BmcE6OFRyE/1BmcE6OFRyE_s045_t0109.73.jpg",
+      "camera_motion": true,
+      "p_empty": 0.148,
+      "sha256": "60bb0f3fb885bd5b7c5c583f2377ca8341cb8356b98252e2a4fadf0f21642a38",
+      "original_full_index": 16,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.35,
+          0.57,
+          1
+        ]
+      ],
+      "mask_sha256": "a091142a09efdaa97dc17162016cc9b74a89f9777122f069875d178f074e5ab2",
+      "masked_fraction": 0.3808815586419753,
+      "split": "train"
+    },
+    {
+      "name": "0052.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 40,
+      "t": 121.36,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s040_t0121.36.jpg",
+      "camera_motion": true,
+      "p_empty": 0.994,
+      "sha256": "95b94df48c88116724e61e4c2f2196145b36f899292ba56c4f2d3cb56d34c7d6",
+      "original_full_index": 52,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.52,
+          0.62,
+          1
+        ]
+      ],
+      "mask_sha256": "5a9ff612cd034028d0044f7401536e768668d7b84ed358a470b7a55ed68af60b",
+      "masked_fraction": 0.29891975308641977,
+      "split": "train"
+    },
+    {
+      "name": "0053.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 40,
+      "t": 121.69,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s040_t0121.69.jpg",
+      "camera_motion": true,
+      "p_empty": 0.994,
+      "sha256": "95621456fff7ae72e1478342251f474ca0f03a94fe2f39933407c97eb7c15b4c",
+      "original_full_index": 53,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.52,
+          0.62,
+          1
+        ]
+      ],
+      "mask_sha256": "5a9ff612cd034028d0044f7401536e768668d7b84ed358a470b7a55ed68af60b",
+      "masked_fraction": 0.29891975308641977,
+      "split": "train"
+    },
+    {
+      "name": "0054.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 40,
+      "t": 122.03,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s040_t0122.03.jpg",
+      "camera_motion": true,
+      "p_empty": 0.879,
+      "sha256": "1328e8e9ce9f4eb8ba8b69722cb8b9eaa538e89103a48ea556e3efec4c7159ea",
+      "original_full_index": 54,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.52,
+          0.62,
+          1
+        ]
+      ],
+      "mask_sha256": "5a9ff612cd034028d0044f7401536e768668d7b84ed358a470b7a55ed68af60b",
+      "masked_fraction": 0.29891975308641977,
+      "split": "train"
+    },
+    {
+      "name": "0055.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 40,
+      "t": 122.36,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s040_t0122.36.jpg",
+      "camera_motion": true,
+      "p_empty": 0.984,
+      "sha256": "ea9dc7da071c9956851b65ea144df9541865c441e28313047f34701788174a6e",
+      "original_full_index": 55,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0,
+          0.52,
+          0.62,
+          1
+        ]
+      ],
+      "mask_sha256": "5a9ff612cd034028d0044f7401536e768668d7b84ed358a470b7a55ed68af60b",
+      "masked_fraction": 0.29891975308641977,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "0056.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 86,
+      "t": 256.28,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s086_t0256.28.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "44b79f735e2e58eb67f2d4c080b51d89e2d0a7e1da3d01b388771051fde5c282",
+      "original_full_index": 56,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.49,
+          0.05,
+          1,
+          1
+        ],
+        [
+          0,
+          0.35,
+          0.18,
+          1
+        ]
+      ],
+      "mask_sha256": "384a247138fad9ffb3565e4eb0e56f0abe17820f157941388cc68ecc03930288",
+      "masked_fraction": 0.60203125,
+      "split": "train"
+    },
+    {
+      "name": "0057.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 86,
+      "t": 256.61,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s086_t0256.61.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "761240fc515814c58ad05edffbf2c91008237734b57fe171e9b6600acfd0ca17",
+      "original_full_index": 57,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.49,
+          0.05,
+          1,
+          1
+        ],
+        [
+          0,
+          0.35,
+          0.18,
+          1
+        ]
+      ],
+      "mask_sha256": "384a247138fad9ffb3565e4eb0e56f0abe17820f157941388cc68ecc03930288",
+      "masked_fraction": 0.60203125,
+      "split": "train"
+    },
+    {
+      "name": "0058.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 86,
+      "t": 256.95,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s086_t0256.95.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "257838e1df99a941c9c92f6950172361de8897264ece4d10983d2f3166ab882c",
+      "original_full_index": 58,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.49,
+          0.05,
+          1,
+          1
+        ],
+        [
+          0,
+          0.35,
+          0.18,
+          1
+        ]
+      ],
+      "mask_sha256": "384a247138fad9ffb3565e4eb0e56f0abe17820f157941388cc68ecc03930288",
+      "masked_fraction": 0.60203125,
+      "split": "train"
+    },
+    {
+      "name": "0059.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 86,
+      "t": 257.28,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s086_t0257.28.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "7717ec4b63855c394caac2e45c6ff0722185352cdbe2c5269d1108f45e781723",
+      "original_full_index": 59,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.49,
+          0.05,
+          1,
+          1
+        ],
+        [
+          0,
+          0.35,
+          0.18,
+          1
+        ]
+      ],
+      "mask_sha256": "384a247138fad9ffb3565e4eb0e56f0abe17820f157941388cc68ecc03930288",
+      "masked_fraction": 0.60203125,
+      "split": "train"
+    },
+    {
+      "name": "0060.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 86,
+      "t": 257.61,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s086_t0257.61.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "e407f2975f309f8499a86f409792f364137b995e70e14881bd2625497438ee35",
+      "original_full_index": 60,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.49,
+          0.05,
+          1,
+          1
+        ],
+        [
+          0,
+          0.35,
+          0.18,
+          1
+        ]
+      ],
+      "mask_sha256": "384a247138fad9ffb3565e4eb0e56f0abe17820f157941388cc68ecc03930288",
+      "masked_fraction": 0.60203125,
+      "split": "train"
+    },
+    {
+      "name": "0061.jpg",
+      "episode": "EH9QL_SiNkk",
+      "shot": 86,
+      "t": 258.28,
+      "file": "EH9QL_SiNkk/EH9QL_SiNkk_s086_t0258.28.jpg",
+      "camera_motion": true,
+      "p_empty": 0.467,
+      "sha256": "b3c7dc878c70dadb266834fc829facfabfd62ba52568b1cbb32f44ea4af2e611",
+      "original_full_index": 61,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.49,
+          0.05,
+          1,
+          1
+        ],
+        [
+          0,
+          0.35,
+          0.18,
+          1
+        ]
+      ],
+      "mask_sha256": "384a247138fad9ffb3565e4eb0e56f0abe17820f157941388cc68ecc03930288",
+      "masked_fraction": 0.60203125,
+      "split": "train"
+    },
+    {
+      "name": "0075.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 19.25,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0019.25.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "86bb89eae6d1a0ed0ee58bad5a0673a8750611ced7599a7a6aa0b416e06d03cd",
+      "original_full_index": 75,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0076.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 19.59,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0019.59.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "4ff5892e6bd467d193eeb00e40f2768c70fd0addca8ad6dd58dc31ef6fae47f4",
+      "original_full_index": 76,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "0077.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 19.92,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0019.92.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "e54d2e251af5330b63dddc1860342b122bae9ed4bb5822a5f031c77e27d84da9",
+      "original_full_index": 77,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0078.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 20.25,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0020.25.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "6deeb47695bc020ea19a87223a420f3f03b770ee4eea06f0a60f719a4a539d64",
+      "original_full_index": 78,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0079.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 20.59,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0020.59.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "d3ee83ad0b0d49ea3e569aabe37af98b1c8b012fcb7859811afd8264d0412895",
+      "original_full_index": 79,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0080.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 20.92,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0020.92.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "4ac7ec70d4b2bdb261b0a5c7a94d2bf713864720c77fd5d9d179217b7cff6ec1",
+      "original_full_index": 80,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0081.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 21.25,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0021.25.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "2e38f518fe2c78bb725e6702da900218c9261322e3fc9180d555cea5d6c79b8f",
+      "original_full_index": 81,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0082.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 21.59,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0021.59.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "5ae3f99a5226c2e21efd5c769adfadbd0b5547000e696827f4fd42336e9b181c",
+      "original_full_index": 82,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0083.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 21.92,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0021.92.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "f316d48f9a484959a31da6f5a0147c8083a06e7e0c00c97c725f3bad97d8a246",
+      "original_full_index": 83,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "train"
+    },
+    {
+      "name": "0084.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 22.25,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0022.25.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "a82033b554616db593cb7ebc1f6df488c2f85ba8a21945087a96338a8ff0a399",
+      "original_full_index": 84,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.46,
+          0.12,
+          1,
+          0.87
+        ]
+      ],
+      "mask_sha256": "613099be5d2412726902d8311759d7908f89a7536e626917f77a8140fa00fdcc",
+      "masked_fraction": 0.4064699074074074,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "smoke-04.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 22.59,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0022.59.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "ed81db0a9830e372fcc619a80bc046eac9e107401f6343f0e13703ba86d89851",
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.38,
+          0.32,
+          0.82,
+          0.83
+        ]
+      ],
+      "mask_sha256": "cc429dfb0ea18cd907a337962ed17d5210a51c49e643f5db52e07dc241b9864e",
+      "masked_fraction": 0.22655864197530864,
+      "split": "train"
+    },
+    {
+      "name": "smoke-05.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 23.25,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0023.25.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "6c878e81956bf4dbd0feef199d8abd8007f91e1e368bf1285c4e190fa04af6b2",
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.35,
+          0.35,
+          0.76,
+          0.76
+        ]
+      ],
+      "mask_sha256": "fe93addd6c8dd84cce83ac2de31cc89ab642742a08f91a8c0b1c0aa509a1553d",
+      "masked_fraction": 0.16872685185185185,
+      "split": "train"
+    },
+    {
+      "name": "smoke-06.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 23.92,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0023.92.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "e834cf6415a0cfabb4d9042403e7b77679552adaf90feb5ae161c80d295e89f8",
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.29,
+          0.38,
+          0.67,
+          0.72
+        ]
+      ],
+      "mask_sha256": "b4e73178d50660292751025b8922bd4b0afd04b0b46da22e91cada6cd0f18e77",
+      "masked_fraction": 0.12990740740740742,
+      "split": "train"
+    },
+    {
+      "name": "smoke-07.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 24.59,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0024.59.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "4b4f62d8661e9adbc5ec680d22ccafe2d8a688908c44e7d70b95ebfe29f1ebdb",
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.25,
+          0.4,
+          0.61,
+          0.67
+        ]
+      ],
+      "mask_sha256": "ebda0bed169196cb8c46a7c9165e4ede5f05677410880d1ad582eb711552c8dc",
+      "masked_fraction": 0.09744598765432098,
+      "split": "train"
+    },
+    {
+      "name": "smoke-08.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 25.25,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0025.25.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "7a2e18e55786050518f34f401abf770a5d4a9bb215cd8fd544f95f2b440a4f18",
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.22,
+          0.4,
+          0.56,
+          0.63
+        ]
+      ],
+      "mask_sha256": "556506d58d00d53d7aba9d49fb14bed5633a2f7332435365affa16d5a785f0f0",
+      "masked_fraction": 0.07884837962962964,
+      "split": "train"
+    },
+    {
+      "name": "smoke-09.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 3,
+      "t": 25.92,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s003_t0025.92.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "3376677a927f24de1ceee384d6443b7452e7efdd89eec8e822d09e8ebd3b10a2",
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.2,
+          0.4,
+          0.52,
+          0.62
+        ]
+      ],
+      "mask_sha256": "514fc9ccbf75923f37cfb11a49134dcf8716212adde7d6230c45fb82f95ed7fd",
+      "masked_fraction": 0.07070216049382716,
+      "split": "train"
+    },
+    {
+      "name": "0095.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 68,
+      "t": 157.53,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s068_t0157.53.jpg",
+      "camera_motion": true,
+      "p_empty": 0.983,
+      "sha256": "179e42eb9aa4f8c433cc2b9cc8acc93ec4e909adb39ec2353eccd8d40012b361",
+      "original_full_index": 95,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.0,
+          1,
+          1
+        ],
+        [
+          0,
+          0.38,
+          0.25,
+          1
+        ]
+      ],
+      "mask_sha256": "b0271ec786de9ed6fada7ea875e58defc4d107d01491a533d5e132be0cf06d15",
+      "masked_fraction": 0.6557388117283951,
+      "split": "train"
+    },
+    {
+      "name": "0096.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 68,
+      "t": 158.2,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s068_t0158.20.jpg",
+      "camera_motion": true,
+      "p_empty": 0.991,
+      "sha256": "ced03d5eef8d477158637e8930d9a242c2de850a112d80d0910cbaf99a50ed3f",
+      "original_full_index": 96,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.0,
+          1,
+          1
+        ],
+        [
+          0,
+          0.38,
+          0.25,
+          1
+        ]
+      ],
+      "mask_sha256": "b0271ec786de9ed6fada7ea875e58defc4d107d01491a533d5e132be0cf06d15",
+      "masked_fraction": 0.6557388117283951,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "0097.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 68,
+      "t": 158.53,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s068_t0158.53.jpg",
+      "camera_motion": true,
+      "p_empty": 0.991,
+      "sha256": "64bcff68a583794092950e694e78e3aaae76473632d61b360a4021d3c3faf06d",
+      "original_full_index": 97,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.0,
+          1,
+          1
+        ],
+        [
+          0,
+          0.38,
+          0.25,
+          1
+        ]
+      ],
+      "mask_sha256": "b0271ec786de9ed6fada7ea875e58defc4d107d01491a533d5e132be0cf06d15",
+      "masked_fraction": 0.6557388117283951,
+      "split": "train"
+    },
+    {
+      "name": "0098.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 68,
+      "t": 158.87,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s068_t0158.87.jpg",
+      "camera_motion": true,
+      "p_empty": 0.995,
+      "sha256": "d6f8131e448f9ba56ebf54d035a10f844bd308f38639d246fe13d19da8e55beb",
+      "original_full_index": 98,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.0,
+          1,
+          1
+        ],
+        [
+          0,
+          0.38,
+          0.25,
+          1
+        ]
+      ],
+      "mask_sha256": "b0271ec786de9ed6fada7ea875e58defc4d107d01491a533d5e132be0cf06d15",
+      "masked_fraction": 0.6557388117283951,
+      "split": "train"
+    },
+    {
+      "name": "0099.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 68,
+      "t": 159.2,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s068_t0159.20.jpg",
+      "camera_motion": true,
+      "p_empty": 0.995,
+      "sha256": "151bbd2a9db0c66f432e58ff62fd1ab0709a85154886ccca995e539b5a491d15",
+      "original_full_index": 99,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.5,
+          0.0,
+          1,
+          1
+        ],
+        [
+          0,
+          0.38,
+          0.25,
+          1
+        ]
+      ],
+      "mask_sha256": "b0271ec786de9ed6fada7ea875e58defc4d107d01491a533d5e132be0cf06d15",
+      "masked_fraction": 0.6557388117283951,
+      "split": "train"
+    },
+    {
+      "name": "0121.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 129,
+      "t": 286.16,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s129_t0286.16.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "7a398c25f61e965f24b31decf566990c95da6d16cc0140e14c18ec2a73e6ac3e",
+      "original_full_index": 121,
+      "manual_exclusion_rectangles_normalized": [],
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "masked_fraction": 0.0,
+      "split": "train"
+    },
+    {
+      "name": "0122.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 129,
+      "t": 286.49,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s129_t0286.49.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "e8513b9b69bbe7e4dedc9484f26725f18bca55f554510aa077a14ecec0bf4ec8",
+      "original_full_index": 122,
+      "manual_exclusion_rectangles_normalized": [],
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "masked_fraction": 0.0,
+      "split": "train"
+    },
+    {
+      "name": "0123.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 129,
+      "t": 286.83,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s129_t0286.83.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "84c92022cb4bc0c0a97fb43aa8f5e2ecf42657a4d11520bccf17e269171fda7b",
+      "original_full_index": 123,
+      "manual_exclusion_rectangles_normalized": [],
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "masked_fraction": 0.0,
+      "split": "train"
+    },
+    {
+      "name": "0124.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 129,
+      "t": 287.16,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s129_t0287.16.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "008c56cf4d31c7921582b39a05c33623502278bb41018f432f8296e9a3e20c79",
+      "original_full_index": 124,
+      "manual_exclusion_rectangles_normalized": [],
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "masked_fraction": 0.0,
+      "split": "train"
+    },
+    {
+      "name": "0125.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 129,
+      "t": 287.49,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s129_t0287.49.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "942b400d05afbc53646273e9b1da3a03f0f847cc2fc7652562c586d0f19088b4",
+      "original_full_index": 125,
+      "manual_exclusion_rectangles_normalized": [],
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "masked_fraction": 0.0,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "0126.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 129,
+      "t": 287.83,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s129_t0287.83.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "830cbd2a50aa82f93ee4eb0369e20f0ab89f99302c2ca3a937fafc6e763779bd",
+      "original_full_index": 126,
+      "manual_exclusion_rectangles_normalized": [],
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "masked_fraction": 0.0,
+      "split": "train"
+    },
+    {
+      "name": "0133.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 160,
+      "t": 350.93,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s160_t0350.93.jpg",
+      "camera_motion": true,
+      "p_empty": 0.042,
+      "sha256": "dc857353d64bc4d9b04923534604addf5c8dab6787c7a4740d98dd5b16703e4e",
+      "original_full_index": 133,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.12,
+          0.3,
+          0.46,
+          1
+        ]
+      ],
+      "mask_sha256": "04600bd2ffa9ce5f64561b4bd47354f80e94429cf748150e9ee0c2e1bbfc6f5a",
+      "masked_fraction": 0.25787808641975307,
+      "split": "train"
+    },
+    {
+      "name": "0134.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 160,
+      "t": 351.27,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s160_t0351.27.jpg",
+      "camera_motion": true,
+      "p_empty": 0.172,
+      "sha256": "a07055d695ac125d4098e9d8459784dfd8344a527cef27c80ccc25d778a94aee",
+      "original_full_index": 134,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.12,
+          0.3,
+          0.46,
+          1
+        ]
+      ],
+      "mask_sha256": "4b879430f8c07c9d54ccabb86f80710995d32d2af7f2cb66aff85a99a23745e0",
+      "masked_fraction": 0.2524845679012346,
+      "split": "train"
+    },
+    {
+      "name": "0135.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 160,
+      "t": 351.6,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s160_t0351.60.jpg",
+      "camera_motion": true,
+      "p_empty": 0.55,
+      "sha256": "b8216b83328a5250c4409341896081c0ca5e0edc575271c8bdeba85aa4eaf26b",
+      "original_full_index": 135,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.12,
+          0.3,
+          0.46,
+          1
+        ]
+      ],
+      "mask_sha256": "1314c31fd1ea2cbb92f318ac47dcbecaca52d35166f81fcd2eab658681166deb",
+      "masked_fraction": 0.2384375,
+      "split": "train"
+    },
+    {
+      "name": "0136.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 160,
+      "t": 351.93,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s160_t0351.93.jpg",
+      "camera_motion": true,
+      "p_empty": 0.571,
+      "sha256": "4037e01e0ee9d98e78e2031df338f653a94f04aebd1898f3f2fbd74bc4a77038",
+      "original_full_index": 136,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.12,
+          0.3,
+          0.46,
+          1
+        ]
+      ],
+      "mask_sha256": "16c48fba19fd273b6bbe9e2a2179e6c57d23f067637c8a2e1cdd5eae4751ce60",
+      "masked_fraction": 0.24688078703703703,
+      "split": "train"
+    },
+    {
+      "name": "0137.jpg",
+      "episode": "X6Hur8jbfNo",
+      "shot": 160,
+      "t": 352.27,
+      "file": "X6Hur8jbfNo/X6Hur8jbfNo_s160_t0352.27.jpg",
+      "camera_motion": true,
+      "p_empty": 0.745,
+      "sha256": "23454231d71f6d9b35dce467bfcaaa14e866ec747c9d1be7b12f4405f0c731bc",
+      "original_full_index": 137,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.12,
+          0.3,
+          0.46,
+          1
+        ]
+      ],
+      "mask_sha256": "f2b15a2100105c9a5142b9130aa003622e4f1cd49eb1a66a5b06836df00cd682",
+      "masked_fraction": 0.24480516975308642,
+      "split": "train"
+    },
+    {
+      "name": "0156.jpg",
+      "episode": "qBp1rCz_yQU",
+      "shot": 127,
+      "t": 332.32,
+      "file": "qBp1rCz_yQU/qBp1rCz_yQU_s127_t0332.32.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "0ff054dbda3684c2ffcc000354ffcadec7dd85c23acc446858af9c9b2d37931e",
+      "original_full_index": 156,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.36,
+          0.37,
+          0.66,
+          1
+        ]
+      ],
+      "mask_sha256": "458b98ed10c33cbaf3700fa4388519a73783977cef55b4998df6d399511df31a",
+      "masked_fraction": 0.190102237654321,
+      "split": "train"
+    },
+    {
+      "name": "0157.jpg",
+      "episode": "qBp1rCz_yQU",
+      "shot": 127,
+      "t": 332.65,
+      "file": "qBp1rCz_yQU/qBp1rCz_yQU_s127_t0332.65.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "437e54314dd11b588d26ecd2730163411b359e75587e06d2b576f55ac5174880",
+      "original_full_index": 157,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.36,
+          0.37,
+          0.66,
+          1
+        ]
+      ],
+      "mask_sha256": "458b98ed10c33cbaf3700fa4388519a73783977cef55b4998df6d399511df31a",
+      "masked_fraction": 0.190102237654321,
+      "split": "appearance_holdout"
+    },
+    {
+      "name": "0158.jpg",
+      "episode": "qBp1rCz_yQU",
+      "shot": 127,
+      "t": 332.99,
+      "file": "qBp1rCz_yQU/qBp1rCz_yQU_s127_t0332.99.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "233890ae1e2852587e0205cd585042e5d841e86d2186f212e100fc98b53c1a5d",
+      "original_full_index": 158,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.36,
+          0.37,
+          0.66,
+          1
+        ]
+      ],
+      "mask_sha256": "458b98ed10c33cbaf3700fa4388519a73783977cef55b4998df6d399511df31a",
+      "masked_fraction": 0.190102237654321,
+      "split": "train"
+    },
+    {
+      "name": "0159.jpg",
+      "episode": "qBp1rCz_yQU",
+      "shot": 127,
+      "t": 333.32,
+      "file": "qBp1rCz_yQU/qBp1rCz_yQU_s127_t0333.32.jpg",
+      "camera_motion": true,
+      "p_empty": 1.0,
+      "sha256": "a544c33e7fe931b90af2c286dedbbc7aebc58cb4053a62413a21f6b3f0162886",
+      "original_full_index": 159,
+      "manual_exclusion_rectangles_normalized": [
+        [
+          0.36,
+          0.37,
+          0.66,
+          1
+        ]
+      ],
+      "mask_sha256": "458b98ed10c33cbaf3700fa4388519a73783977cef55b4998df6d399511df31a",
+      "masked_fraction": 0.190102237654321,
+      "split": "train"
+    },
+    {
+      "episode": "xRAiyKWp57Q",
+      "shot": 155,
+      "t": 323.72,
+      "file": "xRAiyKWp57Q/xRAiyKWp57Q_s155_t0323.72.jpg",
+      "shot_start": 323.52,
+      "shot_end": 324.8,
+      "camera_motion": false,
+      "motion_score": 0.0,
+      "character_likely": false,
+      "p_empty": 1.0,
+      "name": "extra-07.jpg",
+      "sha256": "11a6de00599d27783ee439c7edbee85c70261b9b5bca28c7c749a1f6acb9f4bc",
+      "mask_sha256": "8ed9f952a9b18a11372d9e3ef7ff63c16027ff90103af58eb472a5b259ebc396",
+      "manual_exclusion_rectangles_normalized": [],
+      "masked_fraction": 0.0,
+      "split": "train"
+    }
+  ],
+  "evaluation": "Appearance holdout pixels excluded from fitting; SfM uses all images for camera estimation and tracks."
+}

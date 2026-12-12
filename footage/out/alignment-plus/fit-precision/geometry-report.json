@@ -1,0 +1,22 @@
+{
+  "method": "SfM sparse tracks",
+  "persisted_sfm_model": "/vol/alignment-plus/output/lightglue/sfm/0",
+  "registered_frames": 54,
+  "sparse_training_points": 12599,
+  "initial_points": 11777,
+  "image_size": [
+    768,
+    432
+  ],
+  "mean_reprojection_error_px": 0.5189448682783674,
+  "normalization": {
+    "center": [
+      -2.648140023221479,
+      -0.1419711100885989,
+      2.2005639545221647
+    ],
+    "scale": 4.0455420933608375
+  },
+  "dense": {},
+  "holdout_limit": "All frames used for SfM and optional depth inference; heldout colors excluded from seeds and fitting."
+}

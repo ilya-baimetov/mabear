@@ -1,0 +1,96 @@
+{
+  "status": "NEEDS_VISUAL_REVIEW",
+  "evaluation_mask": "fixed intersection of original and precision masks",
+  "steps_completed": 14000,
+  "steps_this_pass": 7000,
+  "resumed_from_steps": 7000,
+  "point_growth_limit": 500000,
+  "stop_reason": "step_budget",
+  "splats": 552330,
+  "elapsed_seconds": 39.189884445,
+  "initial_holdouts": [
+    {
+      "frame_index": 2,
+      "psnr_db": 18.05213737487793,
+      "mean_alpha": 0.9865407943725586
+    },
+    {
+      "frame_index": 10,
+      "psnr_db": 20.222164154052734,
+      "mean_alpha": 0.8429768681526184
+    },
+    {
+      "frame_index": 18,
+      "psnr_db": 20.975360870361328,
+      "mean_alpha": 0.9340833425521851
+    },
+    {
+      "frame_index": 26,
+      "psnr_db": 18.24474334716797,
+      "mean_alpha": 0.9684954285621643
+    },
+    {
+      "frame_index": 34,
+      "psnr_db": 25.21967315673828,
+      "mean_alpha": 0.9584612250328064
+    },
+    {
+      "frame_index": 42,
+      "psnr_db": 16.347997665405273,
+      "mean_alpha": 0.9699552655220032
+    },
+    {
+      "frame_index": 50,
+      "psnr_db": 21.388729095458984,
+      "mean_alpha": 0.9835044741630554
+    }
+  ],
+  "final_holdouts": [
+    {
+      "frame_index": 2,
+      "psnr_db": 21.17772102355957,
+      "mean_alpha": 0.9844947457313538
+    },
+    {
+      "frame_index": 10,
+      "psnr_db": 20.809974670410156,
+      "mean_alpha": 0.8986481428146362
+    },
+    {
+      "frame_index": 18,
+      "psnr_db": 21.545564651489258,
+      "mean_alpha": 0.9499645829200745
+    },
+    {
+      "frame_index": 26,
+      "psnr_db": 18.923425674438477,
+      "mean_alpha": 0.9763064980506897
+    },
+    {
+      "frame_index": 34,
+      "psnr_db": 25.693933486938477,
+      "mean_alpha": 0.9398524761199951
+    },
+    {
+      "frame_index": 42,
+      "psnr_db": 16.4476318359375,
+      "mean_alpha": 0.97694331407547
+    },
+    {
+      "frame_index": 50,
+      "psnr_db": 21.818309783935547,
+      "mean_alpha": 0.987378716468811
+    }
+  ],
+  "mean_psnr_change_db": 0.8522507803780712,
+  "heldout_appearance_improved": true,
+  "cameras_optimized": "SfM bundle adjustment before fitting; fixed during splat training",
+  "moving_objects_masked": "detected characters/selected props only; visual review required",
+  "evaluation_limit": "SfM and optional MapAnything saw all frames for geometry/camera estimation. Holdout RGB excluded from splat seeds and fitting. Adjacent-frame results are not independent novel-view validation.",
+  "visual_checks": [
+    "Door, windows, roof and path align in holdout panels",
+    "No doubled edges or floating surfaces along camera-path.mp4",
+    "Character ghosts and holes are recorded, not hidden",
+    "Viewer performance and interactive geometry still untested"
+  ]
+}

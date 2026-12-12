@@ -1,0 +1,39 @@
+{
+  "status": "partial_yard_improved_not_complete",
+  "registered_frames": 54,
+  "shots": 10,
+  "episodes": 5,
+  "splats": 552330,
+  "total_steps": 14000,
+  "render_resolution": [
+    768,
+    432
+  ],
+  "appearance_holdout_psnr_same_pixels_before": 20.064400809151785,
+  "appearance_holdout_psnr_same_pixels_after": 20.916651589529856,
+  "mask_change": {
+    "previous_masked_fraction": 0.3213873550561557,
+    "new_masked_fraction": 0.12424073047053608,
+    "newly_included_background_fraction": 0.21368561698030977,
+    "comparison": "Initial and final holdout scores use the same intersection of old and new keep masks."
+  },
+  "billing": {
+    "workspace": "ilya-baimetov",
+    "reported_metered_cost_usd": 1.56499157,
+    "earlier_workspace_metered_cost_usd": 0.01042832,
+    "combined_reported_metered_cost_usd": 1.57541989,
+    "reported_billed_usd": 0.0,
+    "provisional": true,
+    "retained_workspace_cap_usd": 24
+  },
+  "all_apps_stopped": true,
+  "active_containers": 0,
+  "limitations": [
+    "Not a complete or clean whole-yard reconstruction",
+    "Original six overhead frames remain unregistered",
+    "Secondary elevated-view reconstruction failed similarity alignment",
+    "SfM used all evaluation frames; appearance holdouts are not independent geometry validation",
+    "Remaining ghosts, occlusion holes and soft foliage",
+    "No collision mesh, metric scale or free-roam validation"
+  ]
+}

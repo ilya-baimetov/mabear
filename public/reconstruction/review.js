@@ -1,0 +1,1 @@
+const select=document.getElementById('view');const image=document.getElementById('view-image');select.addEventListener('change',()=>{image.src='view-'+select.value+'.jpg';image.alt=select.selectedOptions[0].text+': source, reconstruction, and masked training image';});

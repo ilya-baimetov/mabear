@@ -1,0 +1,31 @@
+{
+ "top5": {
+  "frames": 1138,
+  "shots": 245,
+  "moving_shots": 70,
+  "frames_in_moving_shots": 795,
+  "char_frames": 916,
+  "episodes": [
+   "1BmcE6OFRyE",
+   "EH9QL_SiNkk",
+   "X6Hur8jbfNo",
+   "p84nSJl2iNI",
+   "qBp1rCz_yQU"
+  ]
+ },
+ "all_labelled": {
+  "frames": 1151,
+  "shots": 251,
+  "moving_shots": 71,
+  "frames_in_moving_shots": 799,
+  "char_frames": 923,
+  "episodes": [
+   "1BmcE6OFRyE",
+   "EH9QL_SiNkk",
+   "X6Hur8jbfNo",
+   "p84nSJl2iNI",
+   "qBp1rCz_yQU",
+   "xRAiyKWp57Q"
+  ]
+ }
+}

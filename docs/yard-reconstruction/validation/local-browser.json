@@ -1,0 +1,39 @@
+{
+  "base": "http://127.0.0.1:4173/reconstruction/",
+  "browser": "Google Chrome (Playwright channel chrome)",
+  "views": [
+    {
+      "view": "019",
+      "loaded": true
+    },
+    {
+      "view": "007",
+      "loaded": true
+    },
+    {
+      "view": "038",
+      "loaded": true
+    },
+    {
+      "view": "044",
+      "loaded": true
+    },
+    {
+      "view": "049",
+      "loaded": true
+    },
+    {
+      "view": "053",
+      "loaded": true
+    }
+  ],
+  "video": {
+    "duration": 6,
+    "width": 768,
+    "height": 432,
+    "currentTime": 0.5097,
+    "error": null
+  },
+  "mobileNoOverflow": true,
+  "errors": []
+}

@@ -1,0 +1,91 @@
+{
+  "models": [
+    {
+      "model_id": 1,
+      "registered": 30,
+      "frames": [
+        "0013.jpg",
+        "0014.jpg",
+        "0015.jpg",
+        "0016.jpg",
+        "0075.jpg",
+        "0076.jpg",
+        "0077.jpg",
+        "0078.jpg",
+        "0079.jpg",
+        "0080.jpg",
+        "0081.jpg",
+        "0082.jpg",
+        "0083.jpg",
+        "0084.jpg",
+        "0095.jpg",
+        "0096.jpg",
+        "0097.jpg",
+        "0098.jpg",
+        "0099.jpg",
+        "0133.jpg",
+        "0134.jpg",
+        "0135.jpg",
+        "0136.jpg",
+        "0137.jpg",
+        "smoke-04.jpg",
+        "smoke-05.jpg",
+        "smoke-06.jpg",
+        "smoke-07.jpg",
+        "smoke-08.jpg",
+        "smoke-09.jpg"
+      ],
+      "points": 5612,
+      "mean_reprojection_error_px": 0.3468569687624125,
+      "mean_track_length": 4.845866001425517
+    },
+    {
+      "model_id": 2,
+      "registered": 8,
+      "frames": [
+        "0112.jpg",
+        "0113.jpg",
+        "0114.jpg",
+        "0115.jpg",
+        "0116.jpg",
+        "0117.jpg",
+        "0118.jpg",
+        "0119.jpg"
+      ],
+      "points": 572,
+      "mean_reprojection_error_px": 0.2624466244484767,
+      "mean_track_length": 5.174825174825175
+    },
+    {
+      "model_id": 0,
+      "registered": 6,
+      "frames": [
+        "0052.jpg",
+        "0053.jpg",
+        "0054.jpg",
+        "0055.jpg",
+        "0058.jpg",
+        "0157.jpg"
+      ],
+      "points": 2264,
+      "mean_reprojection_error_px": 0.3736930622467061,
+      "mean_track_length": 3.25839222614841
+    }
+  ],
+  "selected": 76,
+  "seconds": 489.661827021,
+  "features_masked": true,
+  "bundle_adjusted": true,
+  "model": "PINHOLE per image, no distortion; focal refined",
+  "verified_edges": 302,
+  "components": [
+    32,
+    16,
+    8,
+    6,
+    6,
+    4,
+    3,
+    1
+  ]
+}

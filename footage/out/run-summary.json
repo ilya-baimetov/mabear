@@ -1,0 +1,608 @@
+{
+  "status": "completed",
+  "workspace": "ilya-baimetov",
+  "smoke_frames": 10,
+  "full_frames": 160,
+  "full_shots": 37,
+  "usage_cap_usd": 24,
+  "gpu_containers_remaining": [],
+  "billing": {
+    "ilya": {
+      "metered_cost": "0.86497821",
+      "billed_cost": "0E-8",
+      "adjustments": {
+        "network_egress_allowance": "-0.01497821",
+        "free_storage": "-0E-8",
+        "plan_cost": "0E-8",
+        "credits": "-0.85000000",
+        "reservation_adjustment": "-0E-8"
+      },
+      "metered_cost_breakdown": {
+        "ephemeral_apps": "0.85421732",
+        "llm_tokens": "0E-8",
+        "volumes": "0E-8",
+        "network_egress": "0.01497821"
+      }
+    },
+    "mabear": {
+      "metered_cost": "0.01042832",
+      "billed_cost": "0E-8",
+      "adjustments": {
+        "network_egress_allowance": "-0.00042832",
+        "free_storage": "-0E-8",
+        "credits": "-0.01000000",
+        "plan_cost": "0E-8",
+        "reservation_adjustment": "-0E-8"
+      },
+      "metered_cost_breakdown": {
+        "ephemeral_apps": "0.00635051",
+        "llm_tokens": "0E-8",
+        "network_egress": "0.00042832",
+        "volumes": "0E-8"
+      }
+    }
+  },
+  "evaluations": {
+    "smoke": {
+      "status": "NEEDS_VISUAL_REVIEW",
+      "steps_completed": 2000,
+      "stop_reason": "render_only_resume_saved_checkpoint",
+      "splats": 161710,
+      "elapsed_seconds": 0.7418440000000004,
+      "initial_holdouts": [
+        {
+          "frame_index": 2,
+          "psnr_db": 16.287004470825195,
+          "mean_alpha": 0.9077638387680054
+        },
+        {
+          "frame_index": 6,
+          "psnr_db": 15.205565452575684,
+          "mean_alpha": 0.8098390698432922
+        }
+      ],
+      "final_holdouts": [
+        {
+          "frame_index": 2,
+          "psnr_db": 16.87957000732422,
+          "mean_alpha": 0.9332101345062256
+        },
+        {
+          "frame_index": 6,
+          "psnr_db": 15.169075965881348,
+          "mean_alpha": 0.8490699529647827
+        }
+      ],
+      "mean_psnr_change_db": 0.27803802490234375,
+      "heldout_appearance_improved": true,
+      "cameras_optimized": false,
+      "moving_objects_masked": "detected characters/selected props only; visual review required",
+      "evaluation_limit": "MapAnything saw all frames for geometry/camera estimation. Holdout RGB excluded from splat seeds and fitting. Adjacent-frame results are not independent novel-view validation.",
+      "visual_checks": [
+        "Door, windows, roof and path align in holdout panels",
+        "No doubled edges or floating surfaces along camera-path.mp4",
+        "Character ghosts and holes are recorded, not hidden",
+        "Viewer performance and interactive geometry still untested"
+      ]
+    },
+    "full-baseline": {
+      "status": "NEEDS_VISUAL_REVIEW",
+      "steps_completed": 7000,
+      "stop_reason": "step_budget",
+      "splats": 114149,
+      "elapsed_seconds": 26.381110454,
+      "initial_holdouts": [
+        {
+          "frame_index": 2,
+          "psnr_db": 13.098908424377441,
+          "mean_alpha": 0.9798668622970581
+        },
+        {
+          "frame_index": 10,
+          "psnr_db": 15.50336742401123,
+          "mean_alpha": 0.9998340010643005
+        },
+        {
+          "frame_index": 18,
+          "psnr_db": 15.24824047088623,
+          "mean_alpha": 0.9988042116165161
+        },
+        {
+          "frame_index": 26,
+          "psnr_db": 13.579984664916992,
+          "mean_alpha": 0.9986447691917419
+        },
+        {
+          "frame_index": 34,
+          "psnr_db": 15.721043586730957,
+          "mean_alpha": 0.9948291182518005
+        },
+        {
+          "frame_index": 42,
+          "psnr_db": 13.700922012329102,
+          "mean_alpha": 0.9996566772460938
+        },
+        {
+          "frame_index": 50,
+          "psnr_db": 9.210082054138184,
+          "mean_alpha": 0.7029896378517151
+        },
+        {
+          "frame_index": 58,
+          "psnr_db": 12.724325180053711,
+          "mean_alpha": 0.9998766779899597
+        },
+        {
+          "frame_index": 66,
+          "psnr_db": 11.736368179321289,
+          "mean_alpha": 0.8271717429161072
+        },
+        {
+          "frame_index": 74,
+          "psnr_db": 12.317395210266113,
+          "mean_alpha": 0.9996152520179749
+        },
+        {
+          "frame_index": 82,
+          "psnr_db": 10.936432838439941,
+          "mean_alpha": 0.9978070259094238
+        },
+        {
+          "frame_index": 90,
+          "psnr_db": 11.086345672607422,
+          "mean_alpha": 0.9998971819877625
+        },
+        {
+          "frame_index": 98,
+          "psnr_db": 11.805414199829102,
+          "mean_alpha": 0.9998340010643005
+        },
+        {
+          "frame_index": 106,
+          "psnr_db": 12.804920196533203,
+          "mean_alpha": 0.9996899366378784
+        },
+        {
+          "frame_index": 114,
+          "psnr_db": 11.892271995544434,
+          "mean_alpha": 0.9998067021369934
+        },
+        {
+          "frame_index": 122,
+          "psnr_db": 15.434218406677246,
+          "mean_alpha": 0.9878976941108704
+        },
+        {
+          "frame_index": 130,
+          "psnr_db": 11.31316089630127,
+          "mean_alpha": 0.9998970627784729
+        },
+        {
+          "frame_index": 138,
+          "psnr_db": 11.990049362182617,
+          "mean_alpha": 0.9996864199638367
+        },
+        {
+          "frame_index": 146,
+          "psnr_db": 8.547697067260742,
+          "mean_alpha": 0.9998580813407898
+        },
+        {
+          "frame_index": 154,
+          "psnr_db": 10.847750663757324,
+          "mean_alpha": 0.982233464717865
+        }
+      ],
+      "final_holdouts": [
+        {
+          "frame_index": 2,
+          "psnr_db": 13.988112449645996,
+          "mean_alpha": 0.9615020155906677
+        },
+        {
+          "frame_index": 10,
+          "psnr_db": 13.607795715332031,
+          "mean_alpha": 0.9945234656333923
+        },
+        {
+          "frame_index": 18,
+          "psnr_db": 17.56870460510254,
+          "mean_alpha": 0.9845488667488098
+        },
+        {
+          "frame_index": 26,
+          "psnr_db": 12.682695388793945,
+          "mean_alpha": 0.9961107969284058
+        },
+        {
+          "frame_index": 34,
+          "psnr_db": 15.692004203796387,
+          "mean_alpha": 0.9684412479400635
+        },
+        {
+          "frame_index": 42,
+          "psnr_db": 15.638419151306152,
+          "mean_alpha": 0.9917605519294739
+        },
+        {
+          "frame_index": 50,
+          "psnr_db": 9.909584999084473,
+          "mean_alpha": 0.8059837818145752
+        },
+        {
+          "frame_index": 58,
+          "psnr_db": 13.424176216125488,
+          "mean_alpha": 0.9997310638427734
+        },
+        {
+          "frame_index": 66,
+          "psnr_db": 11.624204635620117,
+          "mean_alpha": 0.894481360912323
+        },
+        {
+          "frame_index": 74,
+          "psnr_db": 10.296821594238281,
+          "mean_alpha": 0.9973632097244263
+        },
+        {
+          "frame_index": 82,
+          "psnr_db": 11.671079635620117,
+          "mean_alpha": 0.9914860129356384
+        },
+        {
+          "frame_index": 90,
+          "psnr_db": 10.614527702331543,
+          "mean_alpha": 0.9997846484184265
+        },
+        {
+          "frame_index": 98,
+          "psnr_db": 15.071782112121582,
+          "mean_alpha": 0.9826900959014893
+        },
+        {
+          "frame_index": 106,
+          "psnr_db": 13.758988380432129,
+          "mean_alpha": 0.9989562630653381
+        },
+        {
+          "frame_index": 114,
+          "psnr_db": 13.63837718963623,
+          "mean_alpha": 0.9687418937683105
+        },
+        {
+          "frame_index": 122,
+          "psnr_db": 13.477046966552734,
+          "mean_alpha": 0.9770035743713379
+        },
+        {
+          "frame_index": 130,
+          "psnr_db": 10.520715713500977,
+          "mean_alpha": 0.997930645942688
+        },
+        {
+          "frame_index": 138,
+          "psnr_db": 10.03177547454834,
+          "mean_alpha": 0.9983481168746948
+        },
+        {
+          "frame_index": 146,
+          "psnr_db": 10.93280029296875,
+          "mean_alpha": 0.9997220635414124
+        },
+        {
+          "frame_index": 154,
+          "psnr_db": 13.407114028930664,
+          "mean_alpha": 0.990778386592865
+        }
+      ],
+      "mean_psnr_change_db": 0.4028913974761963,
+      "heldout_appearance_improved": true,
+      "cameras_optimized": false,
+      "moving_objects_masked": "detected characters/selected props only; visual review required",
+      "evaluation_limit": "MapAnything saw all frames for geometry/camera estimation. Holdout RGB excluded from splat seeds and fitting. Adjacent-frame results are not independent novel-view validation.",
+      "visual_checks": [
+        "Door, windows, roof and path align in holdout panels",
+        "No doubled edges or floating surfaces along camera-path.mp4",
+        "Character ghosts and holes are recorded, not hidden",
+        "Viewer performance and interactive geometry still untested"
+      ]
+    },
+    "full": {
+      "status": "NEEDS_VISUAL_REVIEW",
+      "steps_completed": 14000,
+      "steps_this_pass": 7000,
+      "resumed_from_steps": 7000,
+      "point_growth_limit": 500000,
+      "stop_reason": "step_budget",
+      "splats": 506736,
+      "elapsed_seconds": 27.617799377000004,
+      "initial_holdouts": [
+        {
+          "frame_index": 2,
+          "psnr_db": 13.988112449645996,
+          "mean_alpha": 0.9615020155906677
+        },
+        {
+          "frame_index": 10,
+          "psnr_db": 13.607795715332031,
+          "mean_alpha": 0.9945234656333923
+        },
+        {
+          "frame_index": 18,
+          "psnr_db": 17.56870460510254,
+          "mean_alpha": 0.9845488667488098
+        },
+        {
+          "frame_index": 26,
+          "psnr_db": 12.682695388793945,
+          "mean_alpha": 0.9961107969284058
+        },
+        {
+          "frame_index": 34,
+          "psnr_db": 15.692004203796387,
+          "mean_alpha": 0.9684412479400635
+        },
+        {
+          "frame_index": 42,
+          "psnr_db": 15.638419151306152,
+          "mean_alpha": 0.9917605519294739
+        },
+        {
+          "frame_index": 50,
+          "psnr_db": 9.909584999084473,
+          "mean_alpha": 0.8059837818145752
+        },
+        {
+          "frame_index": 58,
+          "psnr_db": 13.424176216125488,
+          "mean_alpha": 0.9997310638427734
+        },
+        {
+          "frame_index": 66,
+          "psnr_db": 11.624204635620117,
+          "mean_alpha": 0.894481360912323
+        },
+        {
+          "frame_index": 74,
+          "psnr_db": 10.296821594238281,
+          "mean_alpha": 0.9973632097244263
+        },
+        {
+          "frame_index": 82,
+          "psnr_db": 11.671079635620117,
+          "mean_alpha": 0.9914860129356384
+        },
+        {
+          "frame_index": 90,
+          "psnr_db": 10.614527702331543,
+          "mean_alpha": 0.9997846484184265
+        },
+        {
+          "frame_index": 98,
+          "psnr_db": 15.071782112121582,
+          "mean_alpha": 0.9826900959014893
+        },
+        {
+          "frame_index": 106,
+          "psnr_db": 13.758988380432129,
+          "mean_alpha": 0.9989562630653381
+        },
+        {
+          "frame_index": 114,
+          "psnr_db": 13.63837718963623,
+          "mean_alpha": 0.9687418937683105
+        },
+        {
+          "frame_index": 122,
+          "psnr_db": 13.477046966552734,
+          "mean_alpha": 0.9770035743713379
+        },
+        {
+          "frame_index": 130,
+          "psnr_db": 10.520715713500977,
+          "mean_alpha": 0.997930645942688
+        },
+        {
+          "frame_index": 138,
+          "psnr_db": 10.03177547454834,
+          "mean_alpha": 0.9983481168746948
+        },
+        {
+          "frame_index": 146,
+          "psnr_db": 10.93280029296875,
+          "mean_alpha": 0.9997220635414124
+        },
+        {
+          "frame_index": 154,
+          "psnr_db": 13.407114028930664,
+          "mean_alpha": 0.990778386592865
+        }
+      ],
+      "final_holdouts": [
+        {
+          "frame_index": 2,
+          "psnr_db": 13.56657600402832,
+          "mean_alpha": 0.9923700094223022
+        },
+        {
+          "frame_index": 10,
+          "psnr_db": 13.490665435791016,
+          "mean_alpha": 0.9933218955993652
+        },
+        {
+          "frame_index": 18,
+          "psnr_db": 17.08115577697754,
+          "mean_alpha": 0.9821646213531494
+        },
+        {
+          "frame_index": 26,
+          "psnr_db": 12.013668060302734,
+          "mean_alpha": 0.9963669776916504
+        },
+        {
+          "frame_index": 34,
+          "psnr_db": 15.510910034179688,
+          "mean_alpha": 0.981257438659668
+        },
+        {
+          "frame_index": 42,
+          "psnr_db": 15.92817211151123,
+          "mean_alpha": 0.9955295324325562
+        },
+        {
+          "frame_index": 50,
+          "psnr_db": 10.414064407348633,
+          "mean_alpha": 0.8638443946838379
+        },
+        {
+          "frame_index": 58,
+          "psnr_db": 11.414271354675293,
+          "mean_alpha": 0.9997237920761108
+        },
+        {
+          "frame_index": 66,
+          "psnr_db": 11.42369270324707,
+          "mean_alpha": 0.9373034834861755
+        },
+        {
+          "frame_index": 74,
+          "psnr_db": 10.431371688842773,
+          "mean_alpha": 0.999258279800415
+        },
+        {
+          "frame_index": 82,
+          "psnr_db": 11.747156143188477,
+          "mean_alpha": 0.9973787665367126
+        },
+        {
+          "frame_index": 90,
+          "psnr_db": 10.37496566772461,
+          "mean_alpha": 0.999731719493866
+        },
+        {
+          "frame_index": 98,
+          "psnr_db": 14.359367370605469,
+          "mean_alpha": 0.9886691570281982
+        },
+        {
+          "frame_index": 106,
+          "psnr_db": 13.595987319946289,
+          "mean_alpha": 0.999223530292511
+        },
+        {
+          "frame_index": 114,
+          "psnr_db": 13.048049926757812,
+          "mean_alpha": 0.9793663024902344
+        },
+        {
+          "frame_index": 122,
+          "psnr_db": 12.48155689239502,
+          "mean_alpha": 0.997979998588562
+        },
+        {
+          "frame_index": 130,
+          "psnr_db": 11.079154014587402,
+          "mean_alpha": 0.9995424151420593
+        },
+        {
+          "frame_index": 138,
+          "psnr_db": 9.500645637512207,
+          "mean_alpha": 0.9993554353713989
+        },
+        {
+          "frame_index": 146,
+          "psnr_db": 9.044731140136719,
+          "mean_alpha": 0.9995960593223572
+        },
+        {
+          "frame_index": 154,
+          "psnr_db": 12.400323867797852,
+          "mean_alpha": 0.985404372215271
+        }
+      ],
+      "mean_psnr_change_db": -0.4325120449066162,
+      "heldout_appearance_improved": false,
+      "cameras_optimized": false,
+      "moving_objects_masked": "detected characters/selected props only; visual review required",
+      "evaluation_limit": "MapAnything saw all frames for geometry/camera estimation. Holdout RGB excluded from splat seeds and fitting. Adjacent-frame results are not independent novel-view validation.",
+      "visual_checks": [
+        "Door, windows, roof and path align in holdout panels",
+        "No doubled edges or floating surfaces along camera-path.mp4",
+        "Character ghosts and holes are recorded, not hidden",
+        "Viewer performance and interactive geometry still untested"
+      ]
+    }
+  },
+  "da3": [
+    {
+      "model": "depth-anything/DA3-BASE",
+      "set": "full",
+      "frames": 160,
+      "state": "ok",
+      "revision": "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
+      "license": "Apache-2.0",
+      "feedforward_splats": false,
+      "depth_shape": [
+        160,
+        280,
+        504
+      ],
+      "peak_gpu_memory_gib": 7.483470439910889,
+      "seconds": 16.225870647
+    },
+    {
+      "model": "depth-anything/DA3NESTED-GIANT-LARGE-1.1",
+      "set": "full",
+      "frames": 160,
+      "state": "ok",
+      "revision": "b2359bdf726fb44ef62acca04d629dcf158053e7",
+      "license": "CC BY-NC 4.0; internal only",
+      "feedforward_splats": true,
+      "depth_shape": [
+        160,
+        280,
+        504
+      ],
+      "peak_gpu_memory_gib": 31.919808387756348,
+      "seconds": 83.837659828
+    },
+    {
+      "model": "depth-anything/DA3-BASE",
+      "set": "smoke",
+      "frames": 10,
+      "state": "ok",
+      "revision": "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
+      "license": "Apache-2.0",
+      "feedforward_splats": false,
+      "depth_shape": [
+        10,
+        280,
+        504
+      ],
+      "peak_gpu_memory_gib": 1.927628517150879,
+      "seconds": 7.257253693999999
+    },
+    {
+      "model": "depth-anything/DA3NESTED-GIANT-LARGE-1.1",
+      "set": "smoke",
+      "frames": 10,
+      "state": "ok",
+      "revision": "b2359bdf726fb44ef62acca04d629dcf158053e7",
+      "license": "CC BY-NC 4.0; internal only",
+      "feedforward_splats": true,
+      "depth_shape": [
+        10,
+        280,
+        504
+      ],
+      "peak_gpu_memory_gib": 10.010671138763428,
+      "seconds": 24.512932319999997
+    }
+  ],
+  "verified_at_utc": "2026-12-11T23:53:13.177087+00:00",
+  "visual_assessment": {
+    "smoke": "Recognizable single-shot prototype; soft detail and artifacts remain.",
+    "full": "Baseline and larger refinement are blurred/inconsistent; no usable complete yard.",
+    "da3_full": "Video exported; sampled views at 1 and 5 seconds show severe smearing. Different camera path, no matched-view ranking."
+  }
+}

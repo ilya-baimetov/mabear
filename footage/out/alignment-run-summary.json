@@ -1,0 +1,188 @@
+{
+  "recorded_at": "2026-12-12T01:01:54.814639+00:00",
+  "status": "partial_yard_improved_not_complete",
+  "chosen_artifact": "alignment-plus/fit-precision/scene.ply",
+  "registered_frames": 54,
+  "shots": 10,
+  "episodes": 5,
+  "splats": 552330,
+  "total_steps": 14000,
+  "render_resolution": [
+    768,
+    432
+  ],
+  "appearance_holdout_psnr_same_pixels_before": 20.064400809151785,
+  "appearance_holdout_psnr_same_pixels_after": 20.916651589529856,
+  "mask_change": {
+    "previous_masked_fraction": 0.3213873550561557,
+    "new_masked_fraction": 0.12424073047053608,
+    "newly_included_background_fraction": 0.21368561698030977,
+    "comparison": "Initial and final holdout scores use the same intersection of old and new keep masks."
+  },
+  "geometry": {
+    "method": "SfM sparse tracks",
+    "persisted_sfm_model": "/vol/alignment-plus/output/lightglue/sfm/0",
+    "registered_frames": 54,
+    "sparse_training_points": 12599,
+    "initial_points": 11777,
+    "image_size": [
+      768,
+      432
+    ],
+    "mean_reprojection_error_px": 0.5189448682783674,
+    "normalization": {
+      "center": [
+        -2.648140023221479,
+        -0.1419711100885989,
+        2.2005639545221647
+      ],
+      "scale": 4.0455420933608375
+    },
+    "dense": {},
+    "holdout_limit": "All frames used for SfM and optional depth inference; heldout colors excluded from seeds and fitting."
+  },
+  "fragment_merge": {
+    "shared_cameras": 16,
+    "scale": 0.6430794164157964,
+    "R": [
+      [
+        0.3186733238312938,
+        0.3643480748046567,
+        -0.8750415950481755
+      ],
+      [
+        -0.052148988241573026,
+        0.9285125786431898,
+        0.367620557540996
+      ],
+      [
+        0.9464289702369085,
+        -0.07151833112924728,
+        0.31489257312421887
+      ]
+    ],
+    "t": [
+      -0.5722220169196918,
+      -0.6281621664103045,
+      2.043701290592121
+    ],
+    "reference_camera_span": 1.8884227779641505,
+    "median_center_error_relative_to_span": 0.12518275820483576,
+    "max_center_error_relative_to_span": 0.5715429781467017,
+    "median_rotation_error_degrees": 14.105917574469435,
+    "max_rotation_error_degrees": 14.349984960138984,
+    "per_camera": [
+      {
+        "name": "0004.jpg",
+        "center_error_relative_to_span": 0.09425471218987812,
+        "rotation_error_degrees": 14.09584096812215
+      },
+      {
+        "name": "0005.jpg",
+        "center_error_relative_to_span": 0.10269425881660235,
+        "rotation_error_degrees": 14.210600019077907
+      },
+      {
+        "name": "0052.jpg",
+        "center_error_relative_to_span": 0.14236963176786716,
+        "rotation_error_degrees": 13.956331526264531
+      },
+      {
+        "name": "0053.jpg",
+        "center_error_relative_to_span": 0.07525764177714915,
+        "rotation_error_degrees": 14.118589005981917
+      },
+      {
+        "name": "0054.jpg",
+        "center_error_relative_to_span": 0.07535663763353578,
+        "rotation_error_degrees": 14.123041191006052
+      },
+      {
+        "name": "0055.jpg",
+        "center_error_relative_to_span": 0.07533471008217721,
+        "rotation_error_degrees": 14.11599418081672
+      },
+      {
+        "name": "0056.jpg",
+        "center_error_relative_to_span": 0.12765513691596836,
+        "rotation_error_degrees": 14.002332921525477
+      },
+      {
+        "name": "0057.jpg",
+        "center_error_relative_to_span": 0.1216970060552289,
+        "rotation_error_degrees": 13.946398873508187
+      },
+      {
+        "name": "0058.jpg",
+        "center_error_relative_to_span": 0.12271037949370317,
+        "rotation_error_degrees": 13.955379515955455
+      },
+      {
+        "name": "0059.jpg",
+        "center_error_relative_to_span": 0.1216124657534716,
+        "rotation_error_degrees": 13.932843479460782
+      },
+      {
+        "name": "0060.jpg",
+        "center_error_relative_to_span": 0.12882421251916767,
+        "rotation_error_degrees": 13.959282931948438
+      },
+      {
+        "name": "0061.jpg",
+        "center_error_relative_to_span": 0.5715429781467017,
+        "rotation_error_degrees": 13.884236125180589
+      },
+      {
+        "name": "0156.jpg",
+        "center_error_relative_to_span": 0.16121193729815167,
+        "rotation_error_degrees": 14.233971954444346
+      },
+      {
+        "name": "0157.jpg",
+        "center_error_relative_to_span": 0.16118371995224762,
+        "rotation_error_degrees": 14.234584120963703
+      },
+      {
+        "name": "0158.jpg",
+        "center_error_relative_to_span": 0.16087281172897674,
+        "rotation_error_degrees": 14.34375048000591
+      },
+      {
+        "name": "0159.jpg",
+        "center_error_relative_to_span": 0.15778340653060116,
+        "rotation_error_degrees": 14.349984960138984
+      }
+    ],
+    "passes_conservative_similarity_gate": false
+  },
+  "billing": {
+    "workspace": "ilya-baimetov",
+    "reported_metered_cost_usd": 1.56499157,
+    "earlier_workspace_metered_cost_usd": 0.01042832,
+    "combined_reported_metered_cost_usd": 1.57541989,
+    "reported_billed_usd": 0.0,
+    "provisional": true,
+    "retained_workspace_cap_usd": 24
+  },
+  "all_apps_stopped": true,
+  "active_containers": 0,
+  "limitations": [
+    "Not a complete or clean whole-yard reconstruction",
+    "Original six overhead frames remain unregistered",
+    "Secondary elevated-view reconstruction failed similarity alignment",
+    "SfM used all evaluation frames; appearance holdouts are not independent geometry validation",
+    "Remaining ghosts, occlusion holes and soft foliage",
+    "No collision mesh, metric scale or free-roam validation"
+  ],
+  "visual_review": {
+    "status": "reviewed_with_remaining_artifacts",
+    "views": [
+      7,
+      19,
+      38,
+      44,
+      49,
+      53
+    ]
+  }
+}

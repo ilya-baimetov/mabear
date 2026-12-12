@@ -1,0 +1,28 @@
+{
+  "mapanything_revision": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+  "checkpoint": "facebook/map-anything-apache",
+  "checkpoint_revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+  "gsplat_version": "1.5.3",
+  "modal_version": "1.7.0",
+  "torch_version": "2.7.1",
+  "torchvision_version": "0.22.1",
+  "python_version": "3.11",
+  "cuda_image": "nvidia/cuda:12.6.3-devel-ubuntu22.04",
+  "transformers_version": "4.57.3",
+  "da3_revision": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+  "model_revisions": {
+    "depth-anything/DA3-BASE": "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
+    "depth-anything/DA3NESTED-GIANT-LARGE-1.1": "b2359bdf726fb44ef62acca04d629dcf158053e7",
+    "IDEA-Research/grounding-dino-base": "12bdfa3120f3e7ec7b434d90674b3396eccf88eb",
+    "facebook/sam2.1-hiera-large": "665f8e2ad61cf5f53d65644ff27c8ee525124610"
+  },
+  "alignment": {
+    "pycolmap": "3.10.0",
+    "kornia": "0.8.2",
+    "learned_matchers": [
+      "LoFTR outdoor",
+      "LightGlue SIFT"
+    ],
+    "input_policy": "selected yard JPEGs and reviewed keep masks only"
+  }
+}

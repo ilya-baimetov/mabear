@@ -1,0 +1,15 @@
+
+> mabear@0.1.0 deploy
+> wrangler deploy --dry-run
+
+
+ ⛅️ wrangler 4.157.0 (update available 4.173.1)
+───────────────────────────────────────────────
+✨ Read 215 files from the assets directory /Users/ilya.baimetov/Projects/mabear/dist
+Total Upload: 2228.09 KiB / gzip: 380.88 KiB
+Your Worker has access to the following bindings:
+Binding                             Resource
+env.MASHA_SPEECH (MashaSpeech)      Durable Object
+env.ASSETS                          Assets
+
+--dry-run: exiting now.

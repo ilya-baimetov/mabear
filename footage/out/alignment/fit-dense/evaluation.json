@@ -1,0 +1,65 @@
+{
+  "status": "NEEDS_VISUAL_REVIEW",
+  "steps_completed": 7000,
+  "steps_this_pass": 7000,
+  "resumed_from_steps": 0,
+  "point_growth_limit": 400000,
+  "stop_reason": "step_budget",
+  "splats": 417902,
+  "elapsed_seconds": 41.66965472099999,
+  "initial_holdouts": [
+    {
+      "frame_index": 2,
+      "psnr_db": 14.019515991210938,
+      "mean_alpha": 0.9925475120544434
+    },
+    {
+      "frame_index": 10,
+      "psnr_db": 13.5176420211792,
+      "mean_alpha": 0.9184975624084473
+    },
+    {
+      "frame_index": 18,
+      "psnr_db": 12.992676734924316,
+      "mean_alpha": 0.5308899879455566
+    },
+    {
+      "frame_index": 26,
+      "psnr_db": 13.689178466796875,
+      "mean_alpha": 0.711365282535553
+    }
+  ],
+  "final_holdouts": [
+    {
+      "frame_index": 2,
+      "psnr_db": 23.27854347229004,
+      "mean_alpha": 0.9785783886909485
+    },
+    {
+      "frame_index": 10,
+      "psnr_db": 18.67941665649414,
+      "mean_alpha": 0.9298608899116516
+    },
+    {
+      "frame_index": 18,
+      "psnr_db": 15.428010940551758,
+      "mean_alpha": 0.9212740659713745
+    },
+    {
+      "frame_index": 26,
+      "psnr_db": 18.887184143066406,
+      "mean_alpha": 0.9108412265777588
+    }
+  ],
+  "mean_psnr_change_db": 5.513535499572754,
+  "heldout_appearance_improved": true,
+  "cameras_optimized": "SfM bundle adjustment before fitting; fixed during splat training",
+  "moving_objects_masked": "detected characters/selected props only; visual review required",
+  "evaluation_limit": "SfM and optional MapAnything saw all frames for geometry/camera estimation. Holdout RGB excluded from splat seeds and fitting. Adjacent-frame results are not independent novel-view validation.",
+  "visual_checks": [
+    "Door, windows, roof and path align in holdout panels",
+    "No doubled edges or floating surfaces along camera-path.mp4",
+    "Character ghosts and holes are recorded, not hidden",
+    "Viewer performance and interactive geometry still untested"
+  ]
+}

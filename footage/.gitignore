@@ -1,0 +1,28 @@
+# Local footage, derived media, environments and cloud credentials.
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+.modal.toml
+**/.modal.toml
+raw/
+raw-ru/
+frames/
+clusters/
+pipeline/payload/
+out/smoke/
+out/full/
+out/source-reference/
+out/da3-internal/
+out/full-baseline/
+out/**/*.jpg
+out/**/*.png
+out/**/*.mp4
+out/**/*.ply
+out/**/*.glb
+out/**/*.npz
+out/**/*.pt
+
+# Reconstruction databases and binary camera/track exports.
+out/**/features.db
+out/**/sfm/

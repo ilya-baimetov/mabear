@@ -1,0 +1,114 @@
+{
+  "shared_cameras": 16,
+  "scale": 0.6430794164157964,
+  "R": [
+    [
+      0.3186733238312938,
+      0.3643480748046567,
+      -0.8750415950481755
+    ],
+    [
+      -0.052148988241573026,
+      0.9285125786431898,
+      0.367620557540996
+    ],
+    [
+      0.9464289702369085,
+      -0.07151833112924728,
+      0.31489257312421887
+    ]
+  ],
+  "t": [
+    -0.5722220169196918,
+    -0.6281621664103045,
+    2.043701290592121
+  ],
+  "reference_camera_span": 1.8884227779641505,
+  "median_center_error_relative_to_span": 0.12518275820483576,
+  "max_center_error_relative_to_span": 0.5715429781467017,
+  "median_rotation_error_degrees": 14.105917574469435,
+  "max_rotation_error_degrees": 14.349984960138984,
+  "per_camera": [
+    {
+      "name": "0004.jpg",
+      "center_error_relative_to_span": 0.09425471218987812,
+      "rotation_error_degrees": 14.09584096812215
+    },
+    {
+      "name": "0005.jpg",
+      "center_error_relative_to_span": 0.10269425881660235,
+      "rotation_error_degrees": 14.210600019077907
+    },
+    {
+      "name": "0052.jpg",
+      "center_error_relative_to_span": 0.14236963176786716,
+      "rotation_error_degrees": 13.956331526264531
+    },
+    {
+      "name": "0053.jpg",
+      "center_error_relative_to_span": 0.07525764177714915,
+      "rotation_error_degrees": 14.118589005981917
+    },
+    {
+      "name": "0054.jpg",
+      "center_error_relative_to_span": 0.07535663763353578,
+      "rotation_error_degrees": 14.123041191006052
+    },
+    {
+      "name": "0055.jpg",
+      "center_error_relative_to_span": 0.07533471008217721,
+      "rotation_error_degrees": 14.11599418081672
+    },
+    {
+      "name": "0056.jpg",
+      "center_error_relative_to_span": 0.12765513691596836,
+      "rotation_error_degrees": 14.002332921525477
+    },
+    {
+      "name": "0057.jpg",
+      "center_error_relative_to_span": 0.1216970060552289,
+      "rotation_error_degrees": 13.946398873508187
+    },
+    {
+      "name": "0058.jpg",
+      "center_error_relative_to_span": 0.12271037949370317,
+      "rotation_error_degrees": 13.955379515955455
+    },
+    {
+      "name": "0059.jpg",
+      "center_error_relative_to_span": 0.1216124657534716,
+      "rotation_error_degrees": 13.932843479460782
+    },
+    {
+      "name": "0060.jpg",
+      "center_error_relative_to_span": 0.12882421251916767,
+      "rotation_error_degrees": 13.959282931948438
+    },
+    {
+      "name": "0061.jpg",
+      "center_error_relative_to_span": 0.5715429781467017,
+      "rotation_error_degrees": 13.884236125180589
+    },
+    {
+      "name": "0156.jpg",
+      "center_error_relative_to_span": 0.16121193729815167,
+      "rotation_error_degrees": 14.233971954444346
+    },
+    {
+      "name": "0157.jpg",
+      "center_error_relative_to_span": 0.16118371995224762,
+      "rotation_error_degrees": 14.234584120963703
+    },
+    {
+      "name": "0158.jpg",
+      "center_error_relative_to_span": 0.16087281172897674,
+      "rotation_error_degrees": 14.34375048000591
+    },
+    {
+      "name": "0159.jpg",
+      "center_error_relative_to_span": 0.15778340653060116,
+      "rotation_error_degrees": 14.349984960138984
+    }
+  ],
+  "passes_conservative_similarity_gate": false
+}

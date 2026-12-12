@@ -1,0 +1,6 @@
+{
+  "previous_masked_fraction": 0.3213873550561557,
+  "new_masked_fraction": 0.12424073047053608,
+  "newly_included_background_fraction": 0.21368561698030977,
+  "comparison": "Initial and final holdout scores use the same intersection of old and new keep masks."
+}
