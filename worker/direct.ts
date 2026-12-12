@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import {
-  BeatScriptSchema, DIRECTOR_MODELS, DirectRequestSchema, MAX_PARAGRAPH_CHARS, MAX_PREVIOUS,
+  BeatScriptSchema, DEFAULT_DIRECTOR_MODEL, DIRECTOR_MODELS, DirectRequestSchema, MAX_PARAGRAPH_CHARS, MAX_PREVIOUS,
   type BeatScript, type DirectRequest, type DirectResponse, type Lang, type RuleHit, type Usage,
 } from "../src/shared/schema";
 import { preFilter, RULES } from "../src/shared/rules";
@@ -13,8 +13,16 @@ import { validateBeatScript } from "../src/compiler/validate";
 import { parseParagraph } from "../src/director/offline/parser";
 import { FIXTURES } from "../src/director/fixtures/index";
 import { buildSystemPrompt, buildUserMessage } from "../src/director/prompt";
+import { buildCompactSystemPrompt } from "../src/director/promptCompact";
+import {
+  beatScriptJsonSchema, buildWorkersAiBody, isQuotaError, isWorkersAiModel, parseWorkersAiReply, WORKERS_AI_MODELS,
+  type AiBinding,
+} from "./workersAi";
+import type { WorkersAiDirectorModel } from "../src/shared/schema";
 
 export interface DirectorEnv {
+  /** Workers AI binding (wrangler.toml `[ai]`): the default director's transport. */
+  AI?: AiBinding;
   ANTHROPIC_API_KEY?: string;
   DIRECTOR_MODEL?: string;
   MOCK_DIRECTOR?: string;
@@ -25,10 +33,14 @@ export interface DirectorDeps {
   client?: Anthropic;
   /** Overall deadline for the director call(s), including the repair retry. */
   timeoutMs?: number;
+  /** Injected Workers AI binding (tests). Default: env.AI. */
+  ai?: AiBinding;
 }
 
-export const DEFAULT_MODEL = "claude-opus-5-5";
+export const DEFAULT_MODEL: string = DEFAULT_DIRECTOR_MODEL;
 export const DIRECTOR_TIMEOUT_MS = 20_000;
+/** Workers AI models are slower per call (eval: ~5–10 s alone, ~20 s P50 under 16 parallel calls). */
+export const WORKERS_AI_TIMEOUT_MS = 45_000;
 export const MAX_TOKENS = 4000;
 export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 /** Mock-mode usage: plausible numbers so the economics panel has something to show in tests. */
@@ -337,6 +349,8 @@ export async function runDirector(req: DirectRequest, env: DirectorEnv, deps: Di
     return { beatScript, source: "offline", latencyMs: Date.now() - started, usage: { ...MOCK_USAGE }, model: "mock" };
   }
 
+  if (isWorkersAiModel(model)) return runWorkersAi(model, req, filteredReq, pre, env, deps, offline);
+
   if (!deps.client && !env.ANTHROPIC_API_KEY) return offline("no_api_key: the director is not configured, offline staging used", null);
 
   const timeoutMs = deps.timeoutMs ?? DIRECTOR_TIMEOUT_MS;
@@ -376,6 +390,86 @@ export async function runDirector(req: DirectRequest, env: DirectorEnv, deps: Di
   } finally {
     clearTimeout(timer);
   }
+}
+
+// ---------- Workers AI director ----------
+
+/** UTC day (YYYY-MM-DD) on which this isolate last saw Cloudflare's "daily free allocation used up" (4006). */
+let quotaExhaustedDay: string | null = null;
+const utcDay = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
+/** Test hook. */
+export function resetWorkersAiQuota(): void {
+  quotaExhaustedDay = null;
+}
+
+type OfflineFn = (error: string | undefined, usage: Usage | null, extraHits?: RuleHit[]) => DirectResponse;
+
+/** Same contract as the Claude path: compact prompt → JSON-schema-constrained reply → zod → post-validator →
+ *  one repair; any failure (no binding, quota, timeout, invalid output) → offline staging. Never bills past the free
+ *  allocation on a Workers Free account: Cloudflare refuses the call (4006) and we stage offline until 00:00 UTC. */
+async function runWorkersAi(
+  model: WorkersAiDirectorModel,
+  req: DirectRequest,
+  filteredReq: DirectRequest,
+  pre: { text: string; hits: RuleHit[] },
+  env: DirectorEnv,
+  deps: DirectorDeps,
+  offline: OfflineFn,
+): Promise<DirectResponse> {
+  const started = Date.now();
+  const ai = deps.ai ?? env.AI;
+  if (!ai) return offline("no_ai_binding: Workers AI is not configured, offline staging used", null);
+  if (quotaExhaustedDay === utcDay()) return offline("daily_free_allocation_used: Workers AI resets at 00:00 UTC, offline staging used", null);
+  const timeoutMs = deps.timeoutMs ?? WORKERS_AI_TIMEOUT_MS;
+  const deadline = started + timeoutMs;
+  const system = buildCompactSystemPrompt();
+  const schema = beatScriptJsonSchema(restoreEnums);
+  const baseText = buildUserMessage(filteredReq, pre.text);
+  let userText = baseText;
+  let usage: Usage | null = null;
+  let lastNote = "";
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new DirectorTimeout();
+      const raw = await withTimeout(ai.run(WORKERS_AI_MODELS[model].id, buildWorkersAiBody(model, system, userText, schema)), remaining);
+      const reply = parseWorkersAiReply(model, raw);
+      usage = addUsage(usage, reply.usage);
+      if (reply.value === null) {
+        lastNote = reply.note ?? "no JSON";
+      } else {
+        const check = BeatScriptSchema.safeParse(reply.value);
+        if (!check.success) {
+          lastNote = short(check.error.message, 600);
+        } else {
+          const v = validate(check.data, req, pre.hits);
+          if (v.errors.length === 0) {
+            return { beatScript: v.beatScript, source: "llm", latencyMs: Date.now() - started, usage, model };
+          }
+          lastNote = `post-validator errors: ${v.errors.slice(0, 8).join("; ")}`;
+        }
+      }
+      userText = `${baseText}\n\nYour previous BeatScript for this paragraph was rejected:\n${lastNote}\nReturn a corrected BeatScript that fixes these problems.`;
+    }
+    return offline(short(`invalid_output after one repair: ${lastNote}`), usage);
+  } catch (e) {
+    if (e instanceof DirectorTimeout) return offline(describeError(e, true, timeoutMs), usage);
+    if (isQuotaError(e)) {
+      if (/4006|free allocation/i.test(e instanceof Error ? e.message : String(e))) quotaExhaustedDay = utcDay();
+      return offline(short(`workers_ai_quota: ${e instanceof Error ? e.message : String(e)}`), usage);
+    }
+    return offline(short(`workers_ai_error: ${e instanceof Error ? e.message : String(e)}`), usage);
+  }
+}
+
+class DirectorTimeout extends Error {}
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const t = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new DirectorTimeout("timeout")), ms);
+  });
+  return Promise.race([p, t]).finally(() => clearTimeout(timer));
 }
 
 // ---------- HTTP handler ----------

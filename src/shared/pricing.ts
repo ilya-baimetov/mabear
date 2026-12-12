@@ -13,6 +13,10 @@ export interface ModelPrice {
 
 export const MODEL_PRICES: Record<string, ModelPrice> = {
   "claude-opus-5-5": { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2, cacheWritePerM: 5, source: "MaBear spec §4.4 price table (operator-provided); https://www.anthropic.com/pricing", asOf: "2026-11-05" },
+  // Workers AI (free allocation 10,000 Neurons/day, then $0.011 per 1,000 Neurons on Workers Paid; no cache discount used).
+  "gemma-4-26b-a4b": { inputPerM: 0.1, outputPerM: 0.3, cacheReadPerM: 0.05, cacheWritePerM: 0.1, source: "https://developers.cloudflare.com/workers-ai/platform/pricing/ (@cf/google/gemma-4-26b-a4b-it)", asOf: "2026-12-12" },
+  "glm-4.7-flash": { inputPerM: 0.0605, outputPerM: 0.4, cacheReadPerM: 0.0605, cacheWritePerM: 0.0605, source: "https://developers.cloudflare.com/workers-ai/platform/pricing/ (@cf/zai-org/glm-4.7-flash)", asOf: "2026-12-12" },
+  "qwen3.8-27b": { inputPerM: 0.45, outputPerM: 3.2, cacheReadPerM: 0.05, cacheWritePerM: 0.45, source: "https://developers.cloudflare.com/workers-ai/platform/pricing/ (@cf/qwen/qwen3.8-27b)", asOf: "2026-12-12" },
   "claude-haiku-5-5": { inputPerM: 0.1, outputPerM: 0.5, cacheReadPerM: 0.01, cacheWritePerM: 0.125, source: "MaBear spec §4.4 price table (operator-provided); cache rates assumed at 0.1×/1.25× input; https://www.anthropic.com/pricing", asOf: "2026-11-05" },
 };
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { costUsd, MODEL_PRICES, VIDEO_BITRATE_LABEL, VIDEO_BYTES_PER_SECOND } from "../../shared/pricing";
 import type { LogEntry, Usage } from "../../shared/schema";
-import { DIRECTOR_MODELS, type DirectorModel } from "../../shared/schema";
+import { DEFAULT_DIRECTOR_MODEL, DIRECTOR_MODELS, type DirectorModel } from "../../shared/schema";
 import { exportLog, store } from "../store";
 import { shallowEqual, useStoreSelector } from "../useStore";
 import { fmt, STRINGS } from "../i18n";
@@ -70,7 +70,7 @@ export function BehindTheScenes() {
   const meanUsage = useMemo(() => meanLlmUsage(), [s.paragraphs, s.timelineRevision]);
   const measured = v && v.usage && MODEL_PRICES[v.model] ? costUsd(v.model, v.usage) : null;
   const cost = v?.cached ? 0 : measured ?? 0;
-  const estimate = costUsd(s.model ?? "claude-opus-5-5", meanUsage ?? TYPICAL_USAGE);
+  const estimate = costUsd(s.model ?? DEFAULT_DIRECTOR_MODEL, meanUsage ?? TYPICAL_USAGE);
   const why = v ? (v.cached ? t.bts.cache : v.source === "fixture" ? t.bts.stagedFixture : t.bts.stagedOffline) : "";
   const econCost = measured !== null && !v?.cached ? measured : estimate;
   const econNote = measured !== null && !v?.cached ? t.bts.measured : fmt(t.bts.estimated, { why });
@@ -133,8 +133,8 @@ export function BehindTheScenes() {
               <button
                 type="button"
                 key={m}
-                className={`btn small ${s.model === m || (!s.model && m === "claude-opus-5-5") ? "on" : ""}`}
-                aria-pressed={s.model === m || (!s.model && m === "claude-opus-5-5")}
+                className={`btn small ${s.model === m || (!s.model && m === DEFAULT_DIRECTOR_MODEL) ? "on" : ""}`}
+                aria-pressed={s.model === m || (!s.model && m === DEFAULT_DIRECTOR_MODEL)}
                 onClick={() => store.setModel(m as DirectorModel)}
               >
                 {m}

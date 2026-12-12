@@ -65,6 +65,8 @@ function fakeClient(impl: ParseImpl, betaImpl: ParseImpl = impl): Anthropic & { 
 const okMessage = (bs: unknown = VALID_BS) => ({ stop_reason: "end_turn", stop_details: null, parsed_output: bs, usage: USAGE, model: "claude-opus-5-5" });
 
 const REQ: DirectRequest = JSON.parse(directBody());
+/** The Claude pipeline tests pin the Claude director (the default is now Workers AI). */
+const CLAUDE_ENV = { DIRECTOR_MODEL: "claude-opus-5-5" };
 
 describe("auth: session cookie", () => {
   it("signs and verifies", async () => {
@@ -227,12 +229,12 @@ describe("worker: /api/direct request validation", () => {
     expect(res.status).toBe(200);
   });
 
-  it("no ANTHROPIC_API_KEY → 200 with the offline BeatScript and an error string", async () => {
+  it("no AI binding (default Workers AI director) → 200 with the offline BeatScript and an error string", async () => {
     const res = await post(directBody());
     expect(res.status).toBe(200);
     const body = DirectResponseSchema.parse(await res.json());
     expect(body.source).toBe("offline");
-    expect(body.error).toMatch(/no_api_key/);
+    expect(body.error).toMatch(/no_ai_binding/);
     expect(body.usage).toBeNull();
     expect(BeatScriptSchema.safeParse(body.beatScript).success).toBe(true);
     expect(body.beatScript.beats.length).toBeGreaterThan(0);
@@ -264,7 +266,7 @@ describe("director: Claude call pipeline (fake client)", () => {
 
   it("valid structured output → source llm with usage; request shape per §8.2", async () => {
     const client = fakeClient(async () => okMessage());
-    const res: DirectResponse = await runDirector(REQ, {}, { client });
+    const res: DirectResponse = await runDirector(REQ, CLAUDE_ENV, { client });
     expect(res.source).toBe("llm");
     expect(res.error).toBeUndefined();
     expect(res.usage).toEqual(USAGE);
@@ -293,7 +295,7 @@ describe("director: Claude call pipeline (fake client)", () => {
 
   it("refusal → offline with an error and a rule hit", async () => {
     const client = fakeClient(async () => ({ stop_reason: "refusal", stop_details: { type: "refusal", category: null, explanation: null }, parsed_output: null, usage: USAGE, model: "claude-opus-5-5" }));
-    const res = await runDirector(REQ, {}, { client });
+    const res = await runDirector(REQ, CLAUDE_ENV, { client });
     expect(res.source).toBe("offline");
     expect(res.error).toMatch(/refusal/);
     expect(res.beatScript.rule_hits.some((h) => h.rule === "in_character")).toBe(true);
@@ -306,7 +308,7 @@ describe("director: Claude call pipeline (fake client)", () => {
       if (n === 1) throw new Anthropic.AnthropicError("Failed to parse structured output: beats.0.verb invalid");
       return okMessage();
     });
-    const res = await runDirector(REQ, {}, { client });
+    const res = await runDirector(REQ, CLAUDE_ENV, { client });
     expect(res.source).toBe("llm");
     expect(n).toBe(2);
     const second = (client.calls[1].messages as { content: string }[])[0].content;
@@ -316,7 +318,7 @@ describe("director: Claude call pipeline (fake client)", () => {
 
   it("invalid twice → offline fallback", async () => {
     const client = fakeClient(async () => ({ ...okMessage(), parsed_output: null, stop_reason: "max_tokens" }));
-    const res = await runDirector(REQ, {}, { client });
+    const res = await runDirector(REQ, CLAUDE_ENV, { client });
     expect(res.source).toBe("offline");
     expect(res.error).toMatch(/invalid_output/);
     expect(client.calls.length).toBe(2);
@@ -324,7 +326,7 @@ describe("director: Claude call pipeline (fake client)", () => {
 
   it("timeout → offline fallback", async () => {
     const client = fakeClient((_p, o) => new Promise((_res, rej) => o?.signal?.addEventListener("abort", () => rej(new Anthropic.APIUserAbortError()))));
-    const res = await runDirector(REQ, {}, { client, timeoutMs: 30 });
+    const res = await runDirector(REQ, CLAUDE_ENV, { client, timeoutMs: 30 });
     expect(res.source).toBe("offline");
     expect(res.error).toMatch(/timeout/);
   });
@@ -333,7 +335,7 @@ describe("director: Claude call pipeline (fake client)", () => {
     const client = fakeClient(async () => {
       throw new Anthropic.InternalServerError(500, { type: "error" }, "boom", new Headers());
     });
-    const res = await runDirector(REQ, {}, { client });
+    const res = await runDirector(REQ, CLAUDE_ENV, { client });
     expect(res.source).toBe("offline");
     expect(res.error).toMatch(/api_error/);
   });
@@ -345,7 +347,7 @@ describe("director: Claude call pipeline (fake client)", () => {
         throw new Anthropic.BadRequestError(400, { type: "error" }, "fallbacks not supported with output_config", new Headers());
       },
     );
-    const res = await runDirector(REQ, {}, { client });
+    const res = await runDirector(REQ, CLAUDE_ENV, { client });
     expect(res.source).toBe("llm");
     expect(client.calls[0].fallbacks).toBe("default");
     expect(client.calls[1]).not.toHaveProperty("fallbacks");
@@ -368,7 +370,7 @@ describe("director: Claude call pipeline (fake client)", () => {
 
   it("pre-filter hits are merged into rule_hits", async () => {
     const client = fakeClient(async () => okMessage());
-    const res = await runDirector({ ...REQ, paragraph: "Masha grabs a knife." }, {}, { client });
+    const res = await runDirector({ ...REQ, paragraph: "Masha grabs a knife." }, CLAUDE_ENV, { client });
     const sent = (client.calls[0].messages as { content: string }[])[0].content;
     expect(sent).not.toMatch(/knife/i);
     expect(res.beatScript.rule_hits.some((h) => h.rule === "no_weapons")).toBe(true);

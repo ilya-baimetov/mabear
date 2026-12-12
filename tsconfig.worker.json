@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["worker", "src/shared", "src/director/prompt.ts", "src/director/offline", "src/director/fixtures", "src/compiler"]
+  "include": ["worker", "src/shared", "src/director/prompt.ts", "src/director/promptCompact.ts", "src/director/offline", "src/director/fixtures", "src/compiler"]
 }

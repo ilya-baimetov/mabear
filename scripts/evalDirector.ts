@@ -1,5 +1,7 @@
-// Director eval (spec §8.4): `npm run eval:director [-- --model claude-haiku-5-5]`.
-//   ANTHROPIC_API_KEY set → runs the Worker's director logic in-process (real API).
+// Director eval (spec §8.4): `npm run eval:director [-- --model gemma-4-26b-a4b]`.
+//   Workers AI model (the default) + CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (Workers AI read) set → runs the
+//   Worker's director logic in-process against Workers AI's REST API (same allowance as the live app).
+//   Claude model + ANTHROPIC_API_KEY set → runs the Worker's director logic in-process (real API).
 //   else EVAL_TARGET set  → logs in at $EVAL_TARGET/login with $DEMO_PASSWORD and POSTs /api/direct.
 //   --offline             → dry run of the pipeline with the offline parser (no API, no source check, ≥ 2 beats).
 //   --print-body <id>     → prints one golden request body as JSON (used by scripts/smoke.sh) and exits.
@@ -9,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { BeatScriptSchema, DIRECTOR_MODELS, DirectResponseSchema, type DirectRequest, type DirectResponse, type Lang } from "../src/shared/schema";
+import { BeatScriptSchema, DEFAULT_DIRECTOR_MODEL, DIRECTOR_MODELS, DirectResponseSchema, type DirectRequest, type DirectResponse, type Lang } from "../src/shared/schema";
 import { initialWorldState } from "../src/compiler/worldState";
 import { validateBeatScript } from "../src/compiler/validate";
 import { costUsd } from "../src/shared/pricing";
@@ -34,7 +36,8 @@ function argValue(name: string): string | undefined {
 }
 const hasFlag = (name: string) => process.argv.includes(name);
 
-const model = argValue("--model") ?? process.env.EVAL_MODEL ?? "claude-opus-5-5";
+const model = argValue("--model") ?? process.env.EVAL_MODEL ?? DEFAULT_DIRECTOR_MODEL;
+const isWorkersAi = !model.startsWith("claude-");
 const allowListed = (DIRECTOR_MODELS as readonly string[]).includes(model);
 
 function requestFor(p: GoldenPrompt): DirectRequest {
@@ -108,11 +111,29 @@ function check(p: GoldenPrompt, resp: unknown, requireLlm: boolean, minBeats: nu
 
 type Transport = (req: DirectRequest) => Promise<unknown>;
 
+/** Workers AI over REST, shaped like the Worker's `env.AI` binding. The token is only sent to api.cloudflare.com. */
+function restAiBinding(accountId: string, token: string) {
+  return {
+    async run(id: string, inputs: Record<string, unknown>): Promise<unknown> {
+      const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${id}`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify(inputs),
+      });
+      const body = (await res.json()) as { result?: unknown; errors?: { code: number; message: string }[] };
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${(body.errors ?? []).map((e) => `${e.code} ${e.message}`).join("; ")}`);
+      return body.result;
+    },
+  };
+}
+
 async function directTransport(offline: boolean): Promise<Transport> {
   const { runDirector } = await import("../worker/direct");
   const env = offline
     ? {}
-    : { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY, DIRECTOR_MODEL: model };
+    : isWorkersAi
+      ? { AI: restAiBinding(process.env.CLOUDFLARE_ACCOUNT_ID!, process.env.CLOUDFLARE_API_TOKEN!), DIRECTOR_MODEL: model }
+      : { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY, DIRECTOR_MODEL: model };
   return (req) => runDirector(req, env);
 }
 
@@ -172,14 +193,17 @@ async function main(): Promise<number> {
   if (offline) {
     transport = await directTransport(true);
     mode = "offline dry run (no API)";
-  } else if (process.env.ANTHROPIC_API_KEY) {
+  } else if (isWorkersAi && process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) {
+    transport = await directTransport(false);
+    mode = `Workers AI REST, model ${model}`;
+  } else if (!isWorkersAi && process.env.ANTHROPIC_API_KEY) {
     transport = await directTransport(false);
     mode = `direct API, model ${model}`;
   } else if (target) {
     transport = await deployedTransport(target);
     mode = `deployed ${target}, model ${allowListed ? model : "(worker default)"}`;
   } else {
-    console.log("director eval not run: no ANTHROPIC_API_KEY and no EVAL_TARGET (key absent)");
+    console.log("director eval not run: no credentials for this model (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for Workers AI, ANTHROPIC_API_KEY for Claude) and no EVAL_TARGET");
     return 2;
   }
 

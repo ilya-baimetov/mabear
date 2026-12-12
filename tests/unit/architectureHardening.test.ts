@@ -293,7 +293,7 @@ describe("architecture hardening: worker/direct.ts", () => {
         },
       },
     } as unknown as Anthropic;
-    const timedOut = await runDirector(REQ, {}, { client: slowClient, timeoutMs: 25 });
+    const timedOut = await runDirector(REQ, { DIRECTOR_MODEL: "claude-opus-5-5" }, { client: slowClient, timeoutMs: 25 });
     expect(timedOut.source).toBe("offline");
     expect(timedOut.error).toContain("25 ms");
   });
