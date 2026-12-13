@@ -1,0 +1,27 @@
+{
+  "deployedAt": "2026-12-13T05:45:45.388868Z",
+  "releaseSourceCommit": "c6ff1d0cccb2b22f911017ceabbbaf64d3bd8d2c",
+  "repository": "https://github.com/ilya-baimetov/mabear",
+  "branch": "main",
+  "worker": "mabear-storybook",
+  "url": "https://mabear-storybook.ilya-baimetov.workers.dev/",
+  "versionId": "d936f48f-e479-4a8c-99ae-3d116367dc4e",
+  "previousVersionId": "45c775c9-7c7c-4dd0-9ed5-f17a48137ffe",
+  "deploymentId": "f8a99048-c4b4-48ad-bb2d-aaadf09bd7b3",
+  "trafficPercent": 100,
+  "scope": "Plan groups, Together and Split controls, group timing, camera framing and playback synchronization.",
+  "validation": {
+    "typecheck": "passed",
+    "unit": {
+      "files": 82,
+      "passed": 948,
+      "failed": 0
+    },
+    "builtApp": "Chrome tests/e2e/scenePlan.spec.ts passed with a mock director. Covered grouping, playback, mobile reload, splitting, saving and regeneration.",
+    "build": "passed",
+    "wranglerDryRun": "passed",
+    "cloudflare": "Active version and 100% traffic confirmed via Cloudflare API. Binding names and types unchanged.",
+    "liveSmoke": "Health 200 with noindex, anonymous root 302 to login, login page served, unauthenticated director request 401. Authenticated CLI check skipped because DEMO_PASSWORD was absent.",
+    "liveChrome": "Signed-in Russian Plan. Split the first group, rejoined it, discarded the draft and reopened to confirm the original group. No live generation or save."
+  }
+}
