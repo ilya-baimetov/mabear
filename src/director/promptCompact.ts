@@ -80,7 +80,7 @@ const CORE = `You direct a Masha and the Bear cartoon. A child (7+) writes a sto
 
 BeatScript: {summary (≤${MAX_SUMMARY_CHARS} chars, requested language), time_of_day (${TIMES_OF_DAY.join("|")}|null = unchanged), mood (${MOODS.join("|")}), music {mood: ${MUSIC_MOODS.join("|")}; intensity: soft|medium|full; change: continue|start|stop}, ambience (array of ${AMBIENCES.join(",")}; null = keep previous; [] = silence), beats (1–${MAX_BEATS}), rule_hits ([] unless a rule changed something)}.
 Beat (every field present, null when unused): actor, verb, target, item, line, emote, sfx, emotion (${EMOTIONS.join(",")}), with_previous, delay_s (0–${MAX_DELAY_S}), shot (${SHOTS.join(",")}; "auto" by default).
-Timing: with_previous true = starts with the previous beat (parallel); false = after it ends. delay_s offsets from that point. One character's own beats never overlap.
+Timing: with_previous true = join the previous beat's group (parallel, shared start). False starts a new group after everyone finishes. delay_s offsets from that point. One character's own beats never overlap.
 
 Staging rules:
 - Expand tersely written text richly: each sentence → 2–4 beats (1 sentence: 4–7 beats; 2–3 sentences: 6–10; longer: up to ${MAX_BEATS}). Masha runs, spins, giggles, bosses; Bear sighs, facepalms, hums, forgives and hugs.

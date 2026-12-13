@@ -7,6 +7,7 @@ export const SHOT_MIN = 1.2;
 export const SHOT_MAX = 6;
 
 export interface CameraBeatInfo {
+  group?: number;
   start: number;
   dur: number;
   actor: ActorId;

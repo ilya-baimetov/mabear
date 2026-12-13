@@ -1,12 +1,13 @@
 // Deterministic BeatScript → Segment compiler (spec §6.3–§6.5, §7.5, §7.6). Pure: same input → identical output.
 //
-// Timing: a beat anchors to the previous beat's START (with_previous) or END, plus delay_s; each character has its own
+// Timing: actions share a group start or wait for the last member to finish. Each character has its own
 // track and its beats never overlap (they queue). Durations come from the grammar (baseDuration) or path length /
 // speed; a beat with a line lasts at least as long as the line. Object verbs walk to where they happen first
 // (VERB_HOME_MARK, the prop, the other character). Trivial repairs (insert `take`/`enter`) are written into the
 // compiled BeatScript and listed in `repairs`. Characters without a beat are filled with ambient life (idle clips that
 // look at the action, small reactions to loud beats) so every track covers [0, duration] contiguously.
 import { CHARACTERS } from "../shared/bible/characters";
+import { actionGroups } from "../shared/actionGroups";
 import { isInsideHouse, isInteriorMark, MARKS } from "../shared/bible/set";
 import { COOKING_STATION } from "../shared/cookingStation";
 import { GRAMMAR, isWolf, LOCOMOTION_VERBS, VERB_HOME_MARK, VERB_IMPLIED_PROP } from "../shared/grammar";
@@ -94,10 +95,14 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
 
   const queue: { beat: Beat; orig: number }[] = bs0.beats.map((b, i) => ({ beat: { ...b }, orig: i }));
   let idx = 0;
-  let prevTiming: BeatTiming | null = null;
+  // Repairs inherit their source card's group. Their actor's track orders the
+  // extra steps, so a pickup cannot split a group or hold up another actor.
+  const groupFor = actionGroups(bs0.beats).flatMap(g => g.actions.map(() => g.start));
+  const timedGroups: number[] = [];
+  let group = -1, groupStart = 0, groupEnd = 0;
 
   while (idx < queue.length) {
-    const { beat: b } = queue[idx];
+    const { beat: b, orig } = queue[idx];
     const origIndex = idx;
     idx++;
 
@@ -120,7 +125,8 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
 
     ctx.compiledBeats.push(b);
     const def = GRAMMAR[b.verb];
-    const anchor = prevTiming ? (b.with_previous ? prevTiming.start : prevTiming.end) : 0;
+    const joins = groupFor[orig] === group;
+    const anchor = joins ? groupStart : groupEnd;
     // The doorway shot has exclusive staging until its traveller clears the
     // steps; do not perform another actor's cooking/hug unseen behind that cut.
     let t = Math.max(
@@ -136,6 +142,10 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
     const interacts = (b.verb === "hug" || b.verb === "carry" || b.verb === "give") && isActor(b.target);
     if (interacts && isActor(b.target)) t = Math.max(t, ctx.tracks[b.target].free);
     const beatStart = t;
+    if (!joins) {
+      group = groupFor[orig];
+      groupStart = beatStart;
+    }
     const fromPos = posAt(ctx, a, t);
 
     t = applyPreBeatRepairs(ctx, b, t);
@@ -541,7 +551,7 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
       applyInPlaceWorldEffects(ctx, b, a, mainStart, mainDur, t, home, posture, putDown, exactPlacement);
     }
 
-    prevTiming = finalizeBeatEffects(ctx, {
+    const timing = finalizeBeatEffects(ctx, {
       b,
       a,
       o,
@@ -557,6 +567,8 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
       lineLang,
       lineDur,
     });
+    groupEnd = Math.max(groupEnd, timing.end);
+    timedGroups.push(group);
   }
 
   // ---------- duration ----------
@@ -585,8 +597,10 @@ function compileImpl(inputBs: BeatScript, startState0: WorldState, opts: Compile
     if (tm.walk && tm.walk.dur > 0.5) {
       camBeats.push({ start: tm.walk.start, dur: tm.walk.dur, actor: tm.actor, verb: tm.walk.verb, shot: "auto", from: tm.walk.from, to: tm.walk.to, hasLine: false, lineStart: 0, lineDur: 0, punchline: false, emotion: em });
     }
-    const st0 = tm.walk ? tm.walk.start + tm.walk.dur : tm.start;
+    // Frame the hammock mount from the actual jump, after the approach and turn.
+    const st0 = tm.verb === "sleep" ? tm.mainStart : tm.walk ? tm.walk.start + tm.walk.dur : tm.start;
     camBeats.push({
+      group: timedGroups[i],
       start: st0,
       dur: tm.end - st0,
       actor: tm.actor,

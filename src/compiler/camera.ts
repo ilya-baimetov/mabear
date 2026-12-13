@@ -107,7 +107,31 @@ export function planCamera(input: CameraPlanInput): CameraCue[] {
   };
   if (input.isFirst) props.push({ start: 0, want: 2.5, prio: 5, kind: "wide", subject: null, overridden: false, establishing: true });
 
-  // Priorities: beat hint 6 > the speaker for the WHOLE line 5.5 > episode establishing 5 > reaction 4.5 >
+  // Show concurrent actors together when they share a set. Explicit framing
+  // and special contact choreography still win over this automatic choice.
+  for (const group of new Set(beats.map(b => b.group))) {
+    if (group === undefined) continue;
+    const members = beats.filter(b => b.group === group);
+    if (members.length < 2 || members.some(b => b.shot !== "auto")) continue;
+    const first = members.reduce((a,b) => a.start <= b.start ? a : b);
+    const cast = new Set<ActorId>([first.actor]);
+    let until = first.start;
+    for (const b of members) {
+      const end = Math.min(first.start + first.dur, b.start + b.dur);
+      // Deliberately delayed reactions keep their own cut after the speaker.
+      if (b.actor === first.actor || b.start - first.start > 0.25 || end - b.start < 0.3) continue;
+      const t = (b.start + end) / 2;
+      if (!visibleAt(b.actor, t) || !visibleAt(first.actor, t) ||
+          sceneLocationAt(...posAt(b.actor, t)) !== sceneLocationAt(...posAt(first.actor, t))) continue;
+      cast.add(b.actor);
+      until = Math.max(until, end);
+    }
+    if (cast.size > 1) props.push({
+      start: first.start, want: Math.max(SHOT_MIN, until - first.start), prio: 5.7,
+      kind: "wide", cast: [...cast], subject: null, overridden: false,
+    });
+  }
+  // Priorities: beat hint 6 > group 5.7 > the speaker for the WHOLE line 5.5 > episode establishing 5 > reaction 4.5 >
   // cluster establishing 3.5 > Masha (the star) acting: tracking 3.2, low angle 2.6, two-shot/medium 2.4 >
   // Bear acting: tracking 2.2, low angle 2, two-shot 1.6, medium 1.
   const near = (t: number) => visibleAt("masha", t) && visibleAt("bear", t) && dist(posAt("masha", t), posAt("bear", t)) < 8;

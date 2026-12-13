@@ -29,7 +29,9 @@ Change «и кричит» to «а потом кричит» to move the line af
 
 Play a scene, then open **План / Plan**. Tap a character card to change the action, destination, mood or words. Expand **Камера, звук и пауза** to adjust the shot, sound or timing. Use the arrows to move an action, or add and remove cards.
 
-**Готово / Done** saves the current plan. **Смотреть / Play** saves it and plays the scene. Closing with **×** discards unsaved card edits. On a later card, choose **Когда? → Вместе** to start with the preceding action or **По очереди** to wait for it to finish. A pause delays that start. A busy actor may need to finish a movement first. The original script stays as written. Use Undo to reverse a save. Changing the script replaces that scene’s plan on the next preview. Saved plan edits stay local and never enter the director cache. The regular studio may request speech for a new line.
+Tap **Вместе / Together** between cards to put different characters in the same group. Tap **Разделить / Split** inside the green frame to separate them. The next group waits for everyone to finish. A pause can delay an action, and a busy character finishes a movement before starting another.
+
+**Готово / Done** saves the current plan. **Смотреть / Play** saves it and plays the scene. Closing with **×** discards unsaved card edits. The original script stays as written. Use Undo to reverse a save. Changing the script replaces that scene’s plan on the next preview. Saved plan edits stay local and never enter the director cache. The regular studio may request speech for a new line.
 
 ### Run with the Worker
 

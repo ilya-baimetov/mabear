@@ -22,7 +22,18 @@ dialog.scene-plan::backdrop { background: #34193c99; }
 .plan-list { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px; scroll-padding: 12px; }
 .plan-list p, .plan-paper [role=alert] { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
 .plan-paper [role=alert] { padding: 8px 16px; color: #961643; }
-.plan-card { background: white; border: 2px solid #f0dfca; border-radius: 18px; margin-bottom: 10px; }
+.plan-card { background: white; border: 2px solid #f0dfca; border-radius: 18px; }
+.plan-group { border: 2px solid #8ecdb9; border-radius: 22px; background: #dff6ec; padding: 0 8px 8px; }
+.plan-group-title, .plan-between, .plan-inside { display: flex; gap: 7px; align-items: center; }
+.plan-group-title { justify-content: center; color: #195e4c; font-size: 16px; font-weight: 900; padding: 8px; }
+.plan-group .plan-card:not(.expanded) { border-color: #b1e3d1; }
+.plan-between, .plan-inside { min-height: 44px; padding-left: 27px; color: #977c53; }
+.plan-inside { justify-content: center; padding: 0; }
+.plan-between:has(.plan-link) { min-height: 50px; }
+.plan-paper .plan-link { padding: 6px 15px; border: 1px solid #d8bce0; background: #f8effc; color: #6a3178; border-radius: 24px; font-size: 14px; }
+.plan-inside .plan-link { background: transparent; border-color: transparent; color: #206351; }
+.plan-inside .plan-link:hover { background: #f4fffb; }
+.plan-list .plan-add { margin-top: 14px; }
 .plan-card.expanded { border-color: #c275ac; }
 .plan-card .plan-summary { background: white; width: 100%; justify-content: flex-start; text-align: start; padding: 11px 14px 11px 10px; gap: 12px; border-radius: 16px; }
 .plan-summary img { width: 50px; height: 50px; object-fit: cover; background: #ffedab; border-radius: 50%; }

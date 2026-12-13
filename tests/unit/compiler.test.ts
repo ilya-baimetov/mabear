@@ -54,7 +54,37 @@ describe("compiler", () => {
     expect(s.duration).toBeCloseTo(lastEnd + 0.6, 2);
   });
 
-  it("with_previous anchors to the previous beat's start; own beats never overlap", () => {
+  it("waits for the longest simultaneous action and shows both characters", () => {
+    const { segment } = compile(BS([
+      B({ actor: "masha", verb: "run_to", target: "door", line: "Bear, come out to play!" }),
+      B({ actor: "bear", verb: "wave", with_previous: true }),
+      B({ actor: "bear", verb: "nod" }),
+    ]), initialWorldState(), OPTS());
+    const run = mainClips(segment, "masha").find(c => c.verb === "run_to")!;
+    const wave = mainClips(segment, "bear").find(c => c.verb === "wave")!;
+    const next = mainClips(segment, "bear").find(c => c.verb === "nod")!;
+    expect(wave.start).toBe(run.start);
+    expect(wave.dur).toBeLessThan(run.dur);
+    expect(next.start).toBeCloseTo(run.start + run.dur, 3);
+    expect(segment.camera[0].shot).toBe("wide");
+  });
+
+  it("does not accumulate the delays of other group members", () => {
+    const state = initialWorldState();
+    state.actors.hare = { ...state.actors.hare, posture: "stand", pos: [2, 2] };
+    const { segment } = compile(BS([
+      B({ actor: "bear", verb: "wave", delay_s: 1 }),
+      B({ actor: "masha", verb: "jump", with_previous: true, delay_s: 2 }),
+      B({ actor: "hare", verb: "nod", with_previous: true, delay_s: 0.5 }),
+      B({ actor: "bear", verb: "clap" }),
+    ]), state, OPTS());
+    expect(mainClips(segment, "hare").find(c => c.verb === "nod")!.start).toBeCloseTo(1.5);
+    const jump = mainClips(segment, "masha").find(c => c.verb === "jump")!;
+    expect(jump.start).toBeCloseTo(3);
+    expect(mainClips(segment, "bear").find(c => c.verb === "clap")!.start).toBeCloseTo(jump.start + jump.dur, 3);
+  });
+
+  it("with_previous uses the group start and own beats never overlap", () => {
     const bs = BS([
       B({ actor: "bear", verb: "walk_to", target: "garden" }),
       B({ actor: "masha", verb: "jump", with_previous: true, delay_s: 2 }),
@@ -66,7 +96,7 @@ describe("compiler", () => {
     const spin = mainClips(s, "masha").find((c) => c.verb === "spin")!;
     expect(walk.start).toBe(0);
     expect(jump.start).toBeCloseTo(2, 3);
-    // spin anchors to jump's start but Masha's track is busy → queued after the jump
+    // Masha's track is busy, so the spin queues after her jump.
     expect(spin.start).toBeCloseTo(jump.start + jump.dur, 3);
     for (const a of ["masha", "bear"] as const) {
       const cs = s.actorClips[a];

@@ -139,7 +139,7 @@ export const BeatSchema = z.object({
   emote: EmoteSchema.nullable(),
   sfx: SfxIdSchema.nullable(),
   emotion: EmotionSchema,
-  with_previous: z.boolean(), // true = anchored to previous beat START; false = to its END
+  with_previous: z.boolean(), // true joins the current group, false waits for the entire group
   delay_s: z.number(), // 0–6 s offset from the anchor (clamped by the validator)
   shot: ShotSchema,
 });

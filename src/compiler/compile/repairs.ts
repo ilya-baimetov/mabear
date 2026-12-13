@@ -38,7 +38,7 @@ export function repairBeatInQueue(ctx: CompileContext, queue: { beat: Beat; orig
       return "skip";
     }
     const enter: Beat = { ...b, verb: "enter", target: null, item: null, line: null, emote: null, sfx: null, shot: "auto" };
-    queue.splice(origIndex, 0, { beat: enter, orig: -1 });
+    queue.splice(origIndex, 0, { beat: enter, orig });
     b.with_previous = false;
     b.delay_s = 0;
     ctx.repairs.push(`inserted enter: ${a} comes back before "${b.verb}"`);
@@ -141,7 +141,7 @@ export function repairBeatInQueue(ctx: CompileContext, queue: { beat: Beat; orig
       } else {
         ctx.attemptedPickups.add(key);
         const take: Beat = { ...b, verb: "take", target: b.item, item: b.item, line: null, emote: null, sfx: null, shot: "auto" };
-        queue.splice(origIndex, 0, { beat: take, orig: -1 });
+        queue.splice(origIndex, 0, { beat: take, orig });
         b.with_previous = false;
         b.delay_s = 0;
         ctx.repairs.push(`inserted take: ${a} picks up the ${b.item} before "${b.verb}"`);

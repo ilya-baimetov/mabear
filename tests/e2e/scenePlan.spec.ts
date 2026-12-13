@@ -13,6 +13,9 @@ test("Plan edits play locally, reopen on a phone, then regenerate on a script ch
   await get("preview-moment").click({ timeout: 60000 });
   await get("open-plan").click({ timeout: 40000 });
   expect(calls).toBe(1);
+  await get("plan-link-1").click();
+  await expect(get("plan-group")).toHaveCount(1);
+  await expect(get("plan-group").getByTestId("plan-card-1")).toBeVisible();
   await get("plan-card-0").click();
   await get("plan-action").selectOption("tiptoe_to");
   await get("plan-target").selectOption("porch");
@@ -25,6 +28,9 @@ test("Plan edits play locally, reopen on a phone, then regenerate on a script ch
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await get("open-plan").click();
+  await expect(get("plan-group")).toBeVisible();
+  await get("plan-link-1").click();
+  await expect(get("plan-group")).toHaveCount(0);
   await get("plan-card-0").click();
   await expect(get("plan-action")).toHaveValue("tiptoe_to");
   await expect(get("plan-target")).toHaveValue("porch");

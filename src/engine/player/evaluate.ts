@@ -188,6 +188,9 @@ function evalActor(
     }
   }
   const ctx = makeCtx(actor, inClip ? r : null, kin, t, posture, fromPosture, mark, yaw, pos, holding);
+  // Keep the two bodies in sync during a lift, even if an earlier group
+  // changes length. Episode-time idle sway can pull them out of reach.
+  if (verb === "carry") ctx.t = clipLt;
   const poseTime = (clip: ActorClip | undefined, local: number) => clip?.params.putDown ? Math.max(0, clip.dur - local) : local;
   let ev = evaluatePose(verb, poseTime(inClip ? r?.clip : undefined, clipLt), inClip && r ? r.clip.params : {}, ctx);
   // A previous seated idle has no groundW field. Body blending defaults that
@@ -233,8 +236,9 @@ function evalActor(
     pos3 = [lerp(pos3[0], shoulder[0], k), height, lerp(pos3[2], shoulder[2], k)];
     finalYaw = lerpAngle(finalYaw, bear.yaw, k);
     if (k < 1) {
-      const stand = evaluatePose("idle", clipLt, {}, { ...ctx, fromPosture: "stand", posture: "stand" }).layer;
-      const ride = evaluatePose("idle", clipLt, {}, { ...ctx, fromPosture: "carried", posture: "carried" }).layer;
+      const liftTime = bear.action?.time ?? clipLt;
+      const stand = evaluatePose("idle", clipLt, {}, { ...ctx, t: liftTime, fromPosture: "stand", posture: "stand" }).layer;
+      const ride = evaluatePose("idle", clipLt, {}, { ...ctx, t: liftTime, fromPosture: "carried", posture: "carried" }).layer;
       L = blendLayers(stand, ride, k);
     }
   }
