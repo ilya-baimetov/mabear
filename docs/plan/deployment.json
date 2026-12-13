@@ -1,0 +1,51 @@
+{
+  "deployedAt": "2026-12-13T05:29:56.759Z",
+  "releaseSourceCommit": "95955c1fd38db65dfa7c3df7efbc394eba094ca7",
+  "repository": "https://github.com/ilya-baimetov/mabear",
+  "branch": "main",
+  "worker": "mabear-storybook",
+  "url": "https://mabear-storybook.ilya-baimetov.workers.dev/",
+  "versionId": "45c775c9-7c7c-4dd0-9ed5-f17a48137ffe",
+  "previousVersionId": "b56c17c9-d6d2-4bd4-9024-9d3546b302bf",
+  "deploymentId": "7efb373d-69a7-41d1-b181-183b5168f80c",
+  "trafficPercent": 100,
+  "scope": "Editable Plan cards and fresh direction when a scene script changes. Retains the Workers AI director. Local preview is development only. No change to yard assets.",
+  "validation": {
+    "typecheck": "passed",
+    "unit": {
+      "files": 81,
+      "passed": 943,
+      "failed": 0
+    },
+    "builtApp": "Chrome tests/e2e/scenePlan.spec.ts passed with mock director, including save, replay, reload, mobile layout and regeneration.",
+    "build": "passed",
+    "wranglerDryRun": "passed",
+    "cloudflare": "Confirmed active version and bindings with Cloudflare and Wrangler.",
+    "liveSmoke": "Health 200 with noindex, anonymous root 302 to login, login form available, unauthenticated director request 401. CLI authenticated smoke skipped because DEMO_PASSWORD was absent.",
+    "liveChrome": "Signed-in Russian studio. Opened Plan, changed an action in the draft, discarded it, reopened and confirmed original action. Did not save over the existing story or invoke live generation."
+  },
+  "localTimingCheck": {
+    "method": "Compiled the same two actions with the offline parser and default initial state. Changed only the wave's timing. Times in seconds, excluding final idle.",
+    "run": [
+      0,
+      2.806
+    ],
+    "line": [
+      0,
+      1.915
+    ],
+    "waveAfter": [
+      2.806,
+      4.206
+    ],
+    "waveTogether": [
+      0,
+      1.4
+    ],
+    "waveTogetherWithOneSecondDelay": [
+      1,
+      2.4
+    ],
+    "automaticWideShotStarts": 1.915
+  }
+}

@@ -2,7 +2,9 @@
 
 Live: https://mabear-storybook.ilya-baimetov.workers.dev (demo password required).
 
-Current release: **22 November 2026**, Worker version `eba1d7c0-5b93-46df-8e07-84fa2b22178d`, release source commit `884b620`. Masha can carry an individually identified carrot from the garden into a bowl; Bear retrieves that same carrot and deposits it in the pot. She can also place a ball on the bench, nudge it off and retrieve it at its physical landing. Physics preparation runs in a Worker while timestamp-based playback, seeking and edits remain deterministic. Unsupported stories, hugs and shoulder rides retain animation fallback; existing door, cupboard and garden interactions remain available. See the [recordings and validation](docs/kitchen-bench/REPORT.md), [deployment record](docs/kitchen-bench/deployment/deployment.json), and [repository contents](docs/REPOSITORY.md).
+The **12 December 2026** release (Pacific time) adds [editable Plan cards](#edit-the-plan). See the [deployment and verification record](docs/plan/deployment.json) for source commit `95955c1`.
+
+Earlier release: **22 November 2026**, Worker version `eba1d7c0-5b93-46df-8e07-84fa2b22178d`, release source commit `884b620`. Masha can carry an individually identified carrot from the garden into a bowl; Bear retrieves that same carrot and deposits it in the pot. She can also place a ball on the bench, nudge it off and retrieve it at its physical landing. Physics preparation runs in a Worker while timestamp-based playback, seeking and edits remain deterministic. Unsupported stories, hugs and shoulder rides retain animation fallback; existing door, cupboard and garden interactions remain available. See the [recordings and validation](docs/kitchen-bench/REPORT.md), [deployment record](docs/kitchen-bench/deployment/deployment.json), and [repository contents](docs/REPOSITORY.md).
 
 A private, live 3D story playground based on the prototype in `../claude`. Write a short scene, press Play, and watch nine actors perform it: Masha, Bear, the Wolves, Lady Bear, Hare, Rosie, Squirrel, and Rival Bear. EN/RU, editable examples, paragraph versions, local camera/light/music remixes, character reactions, and the pitch inspector are preserved. Start with **Examples → Garden visitors** to see the expanded cast.
 
@@ -27,7 +29,7 @@ Change «и кричит» to «а потом кричит» to move the line af
 
 Play a scene, then open **План / Plan**. Tap a character card to change the action, destination, mood or words. Expand **Камера, звук и пауза** to adjust the shot, sound or timing. Use the arrows to move an action, or add and remove cards.
 
-**Готово / Done** saves the current plan. **Смотреть / Play** saves it and plays the scene. Closing with **×** discards unsaved card edits. The original script stays as written. Use Undo to reverse a save. Changing the script replaces that scene’s plan on the next preview. Saved plan edits stay local and never enter the director cache. The regular studio may request speech for a new line.
+**Готово / Done** saves the current plan. **Смотреть / Play** saves it and plays the scene. Closing with **×** discards unsaved card edits. On a later card, choose **Когда? → Вместе** to start with the preceding action or **По очереди** to wait for it to finish. A pause delays that start. A busy actor may need to finish a movement first. The original script stays as written. Use Undo to reverse a save. Changing the script replaces that scene’s plan on the next preview. Saved plan edits stay local and never enter the director cache. The regular studio may request speech for a new line.
 
 ### Run with the Worker
 
