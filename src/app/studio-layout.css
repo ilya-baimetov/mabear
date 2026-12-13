@@ -26,6 +26,7 @@
 .scene-limit-note { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 8px; padding: 7px 10px; border-radius: 9px; background: #fff0ed; border: 1px solid #e59d8d; color: #8c281c; font-size: 11px; font-weight: 700; line-height: 1.4; }
 .scene-limit-note a { color: inherit; font-weight: 800; text-decoration: underline; }
 .scene-limit-note svg { flex: none; margin-top: 1px; }
+.script-preview-note { font-size: 12px; line-height: 1.4; font-weight: 700; color: var(--purple); margin: 4px 0 7px; }
 .scene-picker-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .scene-picker-row > button { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 5px 8px; border: 1px solid #eaddeb; border-radius: 8px; color: var(--purple-deep); background: #fbf8fc; font: inherit; font-weight: 700; font-size: 11px; cursor: pointer; }
 .scene-picker-row > button > span:not(.context-alert-dot) { font-size: 10px; font-weight: 700; color: #674670; }

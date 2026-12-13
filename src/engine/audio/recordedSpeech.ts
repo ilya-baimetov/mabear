@@ -1,4 +1,5 @@
 import recordings from '../../shared/recordedSpeech.json';
+import { localScriptPreview } from "../../shared/scriptPreview";
 import {
   speechKey,
   speechText,
@@ -59,6 +60,7 @@ export class RecordedSpeechBank {
   constructor(private context: () => AudioContext | null, private request: typeof fetch = (...args) => fetch(...args)) {}
   get(text: string, lang: Lang): Prepared | undefined { return this.ready.get(speechKey(text,lang)); }
   readyUntil(timeline:Timeline,lang:Lang,from:number):number {
+    if (localScriptPreview) return timeline.duration;
     for(const {offset,segment} of timeline.segments){
       if(offset+segment.duration<=from)continue;
       if(segment.dialogue.some(c=>c.actor==='masha'&&offset+c.start+c.dur>from&&!this.get(c.text,c.lang??lang)))return offset;
@@ -134,6 +136,7 @@ export class RecordedSpeechBank {
     await Promise.all(Array.from({length:Math.min(3,queue.length)},async()=>{
       while(queue.length&&!this.disposed&&!this.controller.signal.aborted){
         const line=queue.shift()!;
+        if (localScriptPreview && !BUILT_IN.has(speechKey(line.text, line.lang))) continue;
         const r=await this.load(line.text,line.lang);
         durations[speechKey(line.text,line.lang)]=r.buffer.duration;
       }

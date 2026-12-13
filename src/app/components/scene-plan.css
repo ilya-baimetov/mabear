@@ -1,0 +1,53 @@
+.scene-picker-row > button.open-scene-plan {
+  background: #702e79; color: white; border-color: #702e79; padding: 6px 12px; font-size: 14px;
+}
+.scene-picker-row > button.open-scene-plan:hover { background: #552259; }
+dialog.scene-plan {
+  width: min(540px, 96vw); max-width: none; max-height: none; margin: auto; padding: 0;
+  border: 0; border-radius: 24px; color: #4d2856; background: #fff9e9;
+  box-shadow: 0 16px 70px #310c4270;
+}
+dialog.scene-plan::backdrop { background: #34193c99; }
+.scene-plan .plan-paper { display: flex; flex-direction: column; max-height: 92dvh; padding: 0; }
+.plan-paper header, .plan-paper footer, .plan-order { display: flex; align-items: center; gap: 10px; }
+.plan-paper header { padding: 10px 16px 10px 22px; color: white; background: #b52568; }
+.plan-paper h2 { margin: 0; color: inherit; font-size: 24px; }
+.plan-paper button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: #f6edf9; color: inherit; border: 0; font-weight: 800; border-radius: 13px;
+  min-width: 42px; min-height: 42px;
+}
+.plan-paper button:hover:not(:disabled) { filter: brightness(.96); }
+.plan-paper header button { margin-left: auto; background: #ffffff24; }
+.plan-list { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px; scroll-padding: 12px; }
+.plan-list p, .plan-paper [role=alert] { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+.plan-paper [role=alert] { padding: 8px 16px; color: #961643; }
+.plan-card { background: white; border: 2px solid #f0dfca; border-radius: 18px; margin-bottom: 10px; }
+.plan-card.expanded { border-color: #c275ac; }
+.plan-card .plan-summary { background: white; width: 100%; justify-content: flex-start; text-align: start; padding: 11px 14px 11px 10px; gap: 12px; border-radius: 16px; }
+.plan-summary img { width: 50px; height: 50px; object-fit: cover; background: #ffedab; border-radius: 50%; }
+.plan-summary > span { display: grid; flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.plan-summary small { color: #725676; font-weight: 700; }
+.plan-summary svg { color: #aa2761; }
+.plan-quote { font-weight: 700; color: #9b275f; font-size: 15px; }
+.plan-edit { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; padding: 0 14px 12px; }
+.plan-edit label { font-size: 13px; font-weight: 800; display: grid; gap: 4px; grid-template-columns: minmax(0,1fr); }
+.plan-edit input, .plan-edit select {
+  width: 100%; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; color: #45234d;
+  border: 1px solid #dac3df; border-radius: 10px; padding: 7px; background: #fcf8ff; min-height: 43px;
+}
+.plan-wide { grid-column: 1 / -1; }
+.plan-more summary { padding: 10px 0; font-size: 15px; font-weight: 800; color: #792b75; cursor: pointer; }
+.plan-extra-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.plan-order button:last-child { margin-left: auto; background: #fff1f0; color: #a01e4d; padding: 0 12px; font-size: 14px; }
+.plan-list .plan-add { width: 100%; border: 2px dashed #dcba60; background: #fff3c7; min-height: 46px; }
+.plan-paper footer { padding: 12px 18px; background: white; border-top: 1px solid #efdfdd; }
+.plan-paper footer button { min-height: 48px; flex: 1; font-size: 16px; }
+.plan-paper footer button:last-child { color: white; background: #702e79; }
+@media (max-width: 460px) {
+  .plan-list { padding: 12px 10px; }
+  .plan-edit { padding: 0 9px 10px; gap: 8px; }
+  .plan-paper footer { padding: 10px; }
+  .plan-card .plan-summary { gap: 8px; }
+  .plan-summary img { width: 42px; height: 42px; }
+}

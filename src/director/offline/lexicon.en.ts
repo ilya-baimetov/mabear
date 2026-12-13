@@ -208,7 +208,7 @@ export const LEXICON_EN: Lexicon = {
     { re: W("afternoon|daytime|noon|midday"), tod: "day" },
   ],
   emotions: [
-    { re: W("happily|joyfully|cheerfully|glad|happy|joyful"), emotion: "happy" },
+    { re: W("happily|joyfully|cheerfully|cheerful|glad|happy|joyful|jolly"), emotion: "happy" },
     { re: W("excitedly|excited|eagerly"), emotion: "excited" },
     { re: W("sneakily|mischievous(?:ly)?|cheeky|cheekily|slyly|quietly|secretly"), emotion: "mischievous" },
     { re: W("curious(?:ly)?|wonders?|wondering"), emotion: "curious" },

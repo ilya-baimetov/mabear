@@ -13,6 +13,24 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5178
 ```
 
+### Rehearse a script locally
+
+Open [the local writing preview](http://127.0.0.1:5178/?studio=direct) on that Vite server. This development mode uses the offline director, bundled recordings and captions for new dialogue. Drafts live in a separate browser storage entry. Use the same host and port to reopen them.
+
+Try this scene and press **Посмотреть** or **⌘ Enter**.
+
+> Камера следом. Маша весело бежит к домику Медведя и кричит: «Мишка, выходи играть!»
+
+Change «и кричит» to «а потом кричит» to move the line after arrival. Replace «Камера следом» with «Крупный план» to change framing. Keep camera directions in their own sentences or on separate lines. Speaker lines such as «Маша: Ты здесь?» also work on their own line. Click outside the text editor and press **Shift+B** to inspect the read-only plan under **За кадром**.
+
+### Edit the plan
+
+Play a scene, then open **План / Plan**. Tap a character card to change the action, destination, mood or words. Expand **Камера, звук и пауза** to adjust the shot, sound or timing. Use the arrows to move an action, or add and remove cards.
+
+**Готово / Done** saves the current plan. **Смотреть / Play** saves it and plays the scene. Closing with **×** discards unsaved card edits. The original script stays as written. Use Undo to reverse a save. Changing the script replaces that scene’s plan on the next preview. Saved plan edits stay local and never enter the director cache. The regular studio may request speech for a new line.
+
+### Run with the Worker
+
 The included examples work without a backend. For custom AI scenes, Vite proxies `/api` to a local Worker on port 8787. A local mock can be started with:
 
 ```sh

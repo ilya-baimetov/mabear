@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Clock3, Copy, LoaderCircle, MapPin, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Undo2, Users, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Clapperboard, Clock3, Copy, LoaderCircle, MapPin, Pause, Play, Plus, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Undo2, Users, X, Zap } from "lucide-react";
 import { ACTOR_IDS, MAX_PARAGRAPH_CHARS, type ActorId, type MarkId } from "../../shared/schema";
 import { CHARACTERS } from "../../shared/bible/characters";
 import { PROPS } from "../../shared/bible/props";
@@ -10,8 +10,10 @@ import { deleteMomentWithUndo, discardMomentDraft, duplicateMoment, earlierChang
 import { shallowEqual, useStoreSelector } from "../useStore";
 import { PORTRAITS } from "./castPortraits";
 import { ModalDialog } from "./ModalDialog";
+import { ScenePlan } from "./ScenePlan";
 import { RemixButtons } from "./RemixButtons";
 import { revealStage } from "./studioView";
+import { localScriptPreview } from "../../shared/scriptPreview";
 
 const PLACE_IDS = Object.keys(MARKS) as MarkId[];
 
@@ -77,6 +79,7 @@ export function MomentWorkbench({ onExamples }: { onExamples: () => void }) {
   const insertFlashTimer = useRef<number | null>(null);
   const [panel, setPanel] = useState<"cast" | "actions" | "places" | "context" | "options" | "polish" | "ideas" | null>(null);
   const [removeOpen, setRemoveOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
   const [orderNote, setOrderNote] = useState(false);
   const [insertionBlocked, setInsertionBlocked] = useState(false);
   const [insertedFlash, setInsertedFlash] = useState(false);
@@ -97,6 +100,7 @@ export function MomentWorkbench({ onExamples }: { onExamples: () => void }) {
   useEffect(() => {
     setPanel(null);
     setRemoveOpen(false);
+    setPlanOpen(false);
     setOrderNote(false);
     setInsertedFlash(false);
     clearFlashTimer();
@@ -265,6 +269,12 @@ export function MomentWorkbench({ onExamples }: { onExamples: () => void }) {
         {upstream.length > 0 && <span className="scene-status-warning" data-testid="continuity-warning" title={continuityDetail} aria-label={continuityDetail}><CircleAlert size={12} aria-hidden="true"/>{s.lang === "en" ? "Earlier scene changed" : "Раньше были правки"}</span>}
         {orderNote && <span className="scene-status-warning" data-testid="order-change-note" title={orderDetail} aria-label={orderDetail}>{s.lang === "en" ? "Scene moved" : "Сцена перемещена"}</span>}
       </div>
+      {changed && version && !blank && <div className="script-preview-note" data-testid="plan-changed">
+        {s.lang === "ru" ? "Нажми «Посмотреть» — появится новый план." : "Press play to make a new plan."}
+      </div>}
+      {localScriptPreview && <div className="script-preview-note" data-testid="script-preview-note">
+        {s.lang === "ru" ? "Новые слова появятся на экране." : "New words appear on screen."}
+      </div>}
       {authExpired && (
         <p className="scene-limit-note" data-testid="auth-expired-note" role="alert">
           <CircleAlert size={13} aria-hidden="true"/>
@@ -276,6 +286,10 @@ export function MomentWorkbench({ onExamples }: { onExamples: () => void }) {
       {insertionBlocked && <p className="scene-limit-note" data-testid="insertion-limit-note" role="status"><CircleAlert size={13} aria-hidden="true"/><span>{s.lang === "en" ? `Scene reached ${MAX_PARAGRAPH_CHARS} characters — shorten it or select text to replace` : `В сцене уже ${MAX_PARAGRAPH_CHARS} символов — сократи текст или выдели слово`}</span></p>}
       {!!version?.ruleHits.length && <details className="moment-adjustments"><summary><Sparkles size={13} aria-hidden="true"/><span>{s.lang === "en" ? "We gently adjusted your scene" : "Мы бережно поправили сцену"}</span><ChevronDown size={13} aria-hidden="true"/></summary>{version.ruleHits.map((hit, i) => <p key={i}>{hit.kid_message}</p>)}</details>}
       <div className="scene-picker-row">
+        {ready && version && !upstream.length && <button type="button" className="open-scene-plan" data-testid="open-plan"
+          aria-haspopup="dialog" disabled={working} onClick={() => { playback.pause(); setPanel(null); setPlanOpen(true); }}>
+          <Clapperboard size={16}/>{s.lang === "ru" ? "План" : "Plan"}
+        </button>}
         <button type="button" id="scene-cast-toggle" className={panel === "cast" ? "on" : ""} aria-expanded={panel === "cast"} aria-controls={panel === "cast" ? "scene-toolbar-panel" : undefined} data-testid="direction-tools" onClick={() => setPanel(panel === "cast" ? null : "cast")}><Users size={13} aria-hidden="true"/>{s.lang === "en" ? "Characters" : "Герои"}<span>{ACTOR_IDS.length}</span></button>
         <button type="button" id="scene-actions-toggle" className={panel === "actions" ? "on" : ""} aria-expanded={panel === "actions"} aria-controls={panel === "actions" ? "scene-toolbar-panel" : undefined} data-testid="action-tools" onClick={() => setPanel(panel === "actions" ? null : "actions")}><Zap size={13} aria-hidden="true"/>{s.lang === "en" ? "Actions" : "Действия"}<span>{ACTIONS.length}</span></button>
         <button type="button" id="scene-places-toggle" className={panel === "places" ? "on" : ""} aria-expanded={panel === "places"} aria-controls={panel === "places" ? "scene-toolbar-panel" : undefined} data-testid="place-tools" onClick={() => setPanel(panel === "places" ? null : "places")}><MapPin size={13} aria-hidden="true"/>{s.lang === "en" ? "Locations" : "Места"}<span>{PLACE_IDS.length}</span></button>
@@ -309,6 +323,7 @@ export function MomentWorkbench({ onExamples }: { onExamples: () => void }) {
         {panel === "ideas" && <div className="moment-seeds">{SEEDS.map((seed, i) => <button type="button" key={i} data-testid={`moment-seed-${i}`} onClick={() => applySeed(seed.text[s.lang])}>{seed.title[s.lang]}<ArrowRight size={13} aria-hidden="true"/></button>)}<button type="button" className="seed-examples" onClick={() => { setPanel(null); onExamples(); }}>{s.lang === "en" ? "Or explore a complete story" : "Или открой готовую историю"}<ArrowRight size={13} aria-hidden="true"/></button></div>}
       </div>}
     </div>
+    {planOpen && ready && version && <ScenePlan key={p.id} id={p.id} version={version} lang={s.lang} close={() => setPlanOpen(false)} preview={preview}/>}
     <div className={`scene-writing-area ${working ? "working" : ""}`}>
       <label className="sr-only" htmlFor="moment-direction">{index === 0 ? (s.lang === "en" ? "What happens first?" : "Что случится сначала?") : (s.lang === "en" ? "What happens now?" : "Что происходит теперь?")}</label>
       <textarea

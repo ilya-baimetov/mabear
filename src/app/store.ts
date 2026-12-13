@@ -16,9 +16,11 @@ import {
 import type { CompileResult } from "../compiler/types";
 import { compileEpisode } from "../compiler/episode";
 import { compile } from "../compiler/compile";
+import { validateBeatScript } from "../compiler/validate";
 import { EMPTY_CARRY } from "../compiler/audioCues";
 import { initialWorldState, worldStateDigest } from "../compiler/worldState";
 import { parseParagraph } from "../director/offline/parser";
+import { localScriptPreview } from "../shared/scriptPreview";
 import { directParagraph } from "../director/client";
 import { FIXTURES } from "../director/fixtures/index";
 import recordings from "../shared/recordedSpeech.json";
@@ -45,7 +47,8 @@ export { MAX_PARALLEL, exportLog, clearLog };
 export type { AppState, Paragraph, ParagraphStatus, ParagraphVersion, ToastMessage, ToastNotice };
 
 export function normalizeText(s: string): string {
-  return s.replace(/\s+/g, " ").trim();
+  // Line boundaries distinguish screenplay dialogue from the next direction.
+  return s.split(/\r\n?|\n/).map(line => line.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
 }
 
 let idCounter = 0;
@@ -283,6 +286,7 @@ class Store {
         return (
           p.current === 0 &&
           v?.source === "fixture" &&
+          !v.planEdited &&
           p.pendingVersion === null &&
           normalizeText(p.text) === normalizeText(fixture.paragraphs[i].text) &&
           v.remix.cameraSeed === DEFAULT_REMIX.cameraSeed &&
@@ -468,14 +472,14 @@ class Store {
     if (!p || p.text === text) return;
     this.pushHistory(id);
     const cur = p.versions[p.current];
-    const changed = !cur || normalizeText(cur.text) !== normalizeText(text);
+    const changed = !cur || cur.text !== text;
     if (p.pendingVersion !== null) {
       this.patchParagraph(id, { text }, false);
       return;
     }
     this.patchParagraph(
       id,
-      { text, status: changed ? "draft" : p.status === "draft" ? (cur?.ruleHits.length ? "adjusted" : "ready") : p.status },
+      { text, status: changed ? "draft" : p.status === "draft" ? (cur?.ruleHits.length ? "adjusted" : "ready") : p.status, error: changed ? null : p.error },
       false,
     );
   }
@@ -502,7 +506,7 @@ class Store {
   /** Version number for a new render of `p`: the same number when the text didn't change (re-direct / retry). */
   private nextVersion(p: Paragraph, text: string): number {
     const cur = p.versions[p.current];
-    if (cur && normalizeText(cur.text) === text) return cur.version;
+    if (cur && cur.text === text) return cur.version;
     return (p.versions[p.versions.length - 1]?.version ?? 0) + 1;
   }
 
@@ -520,24 +524,25 @@ class Store {
     let carry = EMPTY_CARRY;
     let first = true;
     let sent = 0;
-    const jobs: { id: string; text: string; start: WorldState; version: number; previous: string[] }[] = [];
+    const jobs: { id: string; text: string; start: WorldState; version: number; previous: string[]; estimate: BeatScript | null }[] = [];
     for (let i = 0; i <= Math.min(uptoIndex, paras.length - 1); i++) {
       const p = paras[i];
-      const text = normalizeText(p.text).slice(0, MAX_PARAGRAPH_CHARS);
+      const text = p.text.slice(0, MAX_PARAGRAPH_CHARS);
       let bs: BeatScript | null = null;
       let remix: Remix = p.versions[p.current]?.remix ?? p.pendingRemix ?? { ...DEFAULT_REMIX };
       if (this.isDirty(p)) {
+        if (p.versions[p.current]?.text !== text) remix = p.pendingRemix ?? { ...DEFAULT_REMIX };
         const version = this.nextVersion(p, text);
         const previous = paras
           .slice(Math.max(0, i - 3), i)
           .map((x) => normalizeText(x.text))
           .filter(Boolean);
-        jobs.push({ id: p.id, text, start: state, version, previous });
         try {
           bs = parseParagraph(text, lang, state, { prevMusicMood: carry.music?.mood ?? null });
         } catch {
           bs = null;
         }
+        jobs.push({ id: p.id, text, start: state, version, previous, estimate: bs });
       } else if (p.pendingVersion === null && p.current >= 0 && p.versions[p.current]) {
         bs = p.versions[p.current].beatScript;
         remix = p.versions[p.current].remix;
@@ -563,14 +568,30 @@ class Store {
       true,
     );
     this.recompile();
-    for (const j of jobs) if (this.direct(j.id, j.text, lang, j.start, j.version, j.previous)) sent += 1;
+    for (const j of jobs) if (this.direct(j.id, j.text, lang, j.start, j.version, j.previous, j.estimate)) sent += 1;
     return sent;
   }
 
   /** One director call for a pending paragraph version. Returns false on a cache hit (applied synchronously, $0). */
-  private direct(id: string, text: string, lang: Lang, start: WorldState, version: number, previous: string[]): boolean {
+  private direct(id: string, text: string, lang: Lang, start: WorldState, version: number, previous: string[], estimate?: BeatScript | null): boolean {
+    if (localScriptPreview) {
+      // Keep this rehearsal separate from the cloud director's cache and request queue.
+      let beatScript: BeatScript;
+      try {
+        beatScript = estimate ?? parseParagraph(text, lang, start);
+      } catch (err) {
+        this.markError(id, version, err instanceof Error ? err.message : String(err));
+        return false;
+      }
+      this.applyDirectorResponse(id, version, text, lang, {
+        beatScript, source: "offline", latencyMs: 0, usage: null, model: "local-script",
+      }, start, 0);
+      return false;
+    }
     const key = directorCacheKey(text, lang, start, this.state.model);
-    const hit = cacheGet(key);
+    const scene = this.state.paragraphs.find(p => p.id === id);
+    const current = scene?.versions[scene.current];
+    const hit = current && current.text !== text ? null : cacheGet(key);
     if (hit) {
       this.applyDirectorResponse(id, version, text, lang, hit, start, 0, true);
       return false;
@@ -662,7 +683,7 @@ class Store {
       usage: res.usage,
       model: res.model,
       ruleHits: res.beatScript.rule_hits,
-      remix: p.pendingRemix ?? p.versions[p.current]?.remix ?? { ...DEFAULT_REMIX },
+      remix: p.pendingRemix ?? (p.versions[p.current]?.text === text ? p.versions[p.current].remix : { ...DEFAULT_REMIX }),
       cached,
       startKey: materialDigest(start),
     };
@@ -674,7 +695,7 @@ class Store {
     const nvIndex = same >= 0 ? same : versions.length - 1;
     // edited again (or reverted) while the director was working → keep it as a version, but it doesn't become
     // current; the paragraph waits for the next ▶ Play
-    const stale = normalizeText(p.text) !== text;
+    const stale = p.text !== text;
     const status: ParagraphStatus = stale ? "draft" : res.error ? "error" : nv.ruleHits.length ? "adjusted" : "ready";
     this.patchParagraph(
       id,
@@ -704,6 +725,31 @@ class Store {
     const p = this.state.paragraphs.find((x) => x.id === id);
     if (!p || p.pendingVersion !== null) return;
     this.patchParagraph(id, { status: "draft", error: null }, true);
+  }
+
+  /** Edit the current plan in place. Undo keeps the previous immutable snapshot. */
+  savePlan(id: string, original: ParagraphVersion, plan: BeatScript): boolean {
+    const index = this.state.paragraphs.findIndex(p => p.id === id);
+    const p = this.state.paragraphs[index];
+    if (!p || p.versions[p.current] !== original || p.pendingVersion !== null ||
+        p.text !== original.text || !["ready", "adjusted"].includes(p.status) ||
+        !plan.beats.length || this.state.paragraphs.slice(0, index).some(x => this.isDirty(x) || x.pendingVersion !== null)) return false;
+    const start = this.startStateFor(index);
+    const checked = validateBeatScript(plan, start, this.state.lang);
+    if (checked.errors.length) return false;
+    const beatScript = checked.beatScript;
+    const result = compile(beatScript, start, {
+      paragraphId: id, version: original.version, lang: this.state.lang,
+      remix: original.remix, isFirst: index === 0, carry: EMPTY_CARRY,
+    });
+    if (result.errors.length) return false;
+    this.pushHistory();
+    const versions = [...p.versions];
+    versions[p.current] = { ...original, beatScript, ruleHits: beatScript.rule_hits,
+      planEdited: true, startKey: materialDigest(start) };
+    this.patchParagraph(id, { versions, status: beatScript.rule_hits.length ? "adjusted" : "ready", error: null }, true);
+    this.recompile({ redirectBroken: "mark" });
+    return true;
   }
 
   setRemix(id: string, patch: Partial<Remix>): void {
@@ -778,6 +824,7 @@ class Store {
           const orig = fx.paragraphs[i];
           return (
             !v ||
+            v.planEdited === true ||
             v.source !== "fixture" ||
             normalizeText(p.text) !== normalizeText(orig.text) ||
             v.remix.cameraSeed !== DEFAULT_REMIX.cameraSeed ||
@@ -790,7 +837,7 @@ class Store {
     return (
       this.state.title.trim().length > 0 ||
       this.state.paragraphs.some(
-        (p) => p.text.trim() && (p.versions[p.current]?.source !== "fixture" || normalizeText(p.text) !== normalizeText(p.versions[p.current]?.text ?? "")),
+        (p) => p.text.trim() && (p.versions[p.current]?.planEdited || p.versions[p.current]?.source !== "fixture" || normalizeText(p.text) !== normalizeText(p.versions[p.current]?.text ?? "")),
       )
     );
   }
@@ -865,7 +912,7 @@ class Store {
       const key = `${p.id}:${directorCacheKey(v.text, v.lang, start, this.state.model)}`;
       // §6.5.4 + review #7: not repairable against the real start state, or directed against an estimated start
       // whose postures / held items differ from the real one → draft (+ one re-direct per real start inside a run)
-      const drifted = v.startKey !== undefined && v.startKey !== materialDigest(start);
+      const drifted = !v.planEdited && v.startKey !== undefined && v.startKey !== materialDigest(start);
       if ((!r.errors.length && !drifted) || p.status === "draft" || this.directorQueue.hasRedirected(key)) return;
       if (queued) return; // later paragraphs are re-checked once this one is re-directed
       this.patchParagraph(p.id, { status: "draft" }, true);
@@ -890,8 +937,8 @@ class Store {
       this.recompile();
       return;
     }
-    const text = normalizeText(p.text).slice(0, MAX_PARAGRAPH_CHARS);
-    if (!text) {
+    const text = p.text.slice(0, MAX_PARAGRAPH_CHARS);
+    if (!text.trim()) {
       this.recompile();
       return;
     }

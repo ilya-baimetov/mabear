@@ -1,3 +1,4 @@
+import { localScriptPreview } from "../../shared/scriptPreview";
 // Audio engine (spec §7.6): implements AudioEngine from src/engine/api.ts.
 // One shared AudioContext (lazy, unlocked on the first gesture); buses voice / fx / ambience / music → master.
 // play() runs a look-ahead scheduler: every TICK_MS it schedules the cues of the next LOOKAHEAD_S seconds with
@@ -338,6 +339,7 @@ export function createAudioEngine(opts: AudioEngineOptions = {}): AudioEngine {
       if (!o || !ctx || !CHARACTERS[c.actor]?.speaks) continue;
       const lang = c.lang ?? s.lang;
       const ready = speech.get(c.text, lang);
+      if (!ready && localScriptPreview) continue;
       if (!ready) { debug.errors++; debug.lastError = "Selected voice recording was not prepared"; continue; }
       const offset = Math.max(0, now - c.t), remaining = Math.min(ready.buffer.duration - offset, s.flat.duration - Math.max(now, c.t));
       if (remaining <= 0) continue;

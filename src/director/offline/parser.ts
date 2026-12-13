@@ -88,6 +88,16 @@ function beat(actor: ActorId, verb: Verb, extra: Partial<Beat> = {}): Beat {
   };
 }
 
+// Match a standalone camera direction only after dialogue has been protected.
+// A quoted "Close-up!" remains a spoken line, never an instruction.
+function cameraDirection(text: string): Beat["shot"] | undefined {
+  const cue = text.toLowerCase().replace(/[.!?…:]+$/u, "").trim();
+  if (/^(?:общий план|wide shot)$/u.test(cue)) return "wide";
+  if (/^(?:крупный план|close[- ]?up)$/u.test(cue)) return "close";
+  if (/^(?:средний план|medium shot)$/u.test(cue)) return "medium";
+  if (/^(?:камера (?:следует|едет|бежит) за [\p{L}-]+|камера следом|tracking shot|(?:the )?camera follows (?:the )?[\p{L}-]+)$/u.test(cue)) return "tracking";
+}
+
 export function parseParagraph(text: string, lang: Lang, startState: WorldState, options: ParseOptions = {}): BeatScript {
   const lex = LEXICONS[detectLang(text)];
   const pf = preFilter(text.slice(0, MAX_PARAGRAPH_CHARS), lex.lang, lang);
@@ -156,13 +166,17 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
   pf.hits.push(...caHits);
 
   // --- 2. per sentence ---
+  let pendingShot: Beat["shot"] | undefined;
   for (const sen of sentences) {
+    const cue = !sen.speaker && !sen.text.includes("⟦") && cameraDirection(sen.text);
+    if (cue) { pendingShot = cue; continue; }
     const before = beats.length;
     if (sen.speaker && sen.line != null) {
       const ln = sen.line;
       const verb: Verb = /!/.test(ln) ? "wave" : /\?/.test(ln) ? "shrug" : "idle";
       const target = verb === "wave" ? otherActor(sen.speaker) : null;
       beats.push(beat(sen.speaker, verb, { line: clampText(ln, MAX_LINE_CHARS), target, emotion: /!/.test(ln) ? "excited" : /\?/.test(ln) ? "curious" : "neutral" }));
+      if (pendingShot) { beats[before].shot = pendingShot; pendingShot = undefined; }
       lastActor = sen.speaker;
       continue;
     }
@@ -189,7 +203,12 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
     const bothToken = lex.lang === "ru" ? " маша⁂ " : " masha⁂ ";
     // after "the wolves …", a "they" refers to the Wolves, not to Masha and Bear
     const lowerT: string = lastWolvesPlural ? lower.replace(lex.lang === "ru" ? /(?<!\p{L})они(?!\p{L})/gu : /\bthey\b/g, lex.lang === "ru" ? "волки" : "the wolves") : lower;
+    // Keep explicitly concurrent speech on the movement beat. "Then" and
+    // a new sentence still produce an independent reaction after arrival.
     const prepared = lowerT
+      .replace(/\b(jolly|happy|cheerful|sad|excited) and is (?=running|walking|tiptoeing)/gu, "$1 ")
+      .replace(/(\b(?:running|runs|walking|walks|tiptoes)\b|(?:бежит|идёт|идет|крадётся|крадется))([^,;⟦]*?)\s+(?:и\s+(?:на бегу\s+)?(?=(?:кричит|зов[её]т|шепчет)\s*[:—]?\s*⟦)|and\s+(?=(?:shouts|calls|whispers)\s*[:—]?\s*⟦))/gu,
+        (all, motion, rest) => /(?:потом|затем|после|then|later)/u.test(rest) ? all : motion + rest + " ")
       .replace(new RegExp(lex.both.source, "gu"), bothToken)
       .replace(/\s+(while|as|пока)\s+/g, ", meanwhile ")
       .replace(/^(meanwhile|тем временем)[,\s]+/, "meanwhile ");
@@ -227,7 +246,7 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
       else {
         const sp = firstMatch(clause, lex.pronouns.filter((p) => p.subject).map((p) => ({ re: p.re, v: p.id })));
         if (sp && sp.index < 3) {
-          const previous=subjectCarry??lastActor;
+          const previous: ActorId | null = subjectCarry ?? lastActor;
           const feminine=(id:ActorId)=>['masha','lady_bear','rosie','squirrel'].includes(id);
           subject=previous && feminine(previous)===feminine(sp.value) ? previous : sp.value;
         }
@@ -346,8 +365,9 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
         case "walk_to": case "run_to": case "tiptoe_to": {
           // the Wolves go for the food first ("sneak up to steal Bear's honey" → the honey pot)
           let target: string | null = isWolf(a) ? mark ?? prop ?? object : mark ?? object ?? prop;
-          // Going TO the house is an approach. Going INSIDE is a threshold crossing.
-          if(target==='house_living'&&/\b(?:to|towards?)\s+(?:the\s+)?(?:house|cabin|hut)\b|к\s+дому|к\s+домик/iu.test(clause))target='door';
+          // The owner of a house is not the destination of an outdoor approach.
+          if (/(?:^|\s)к\s+(?:(?:его|её|ее|своему)\s+)?дом(?:у|ику)(?!\p{L})|\b(?:to|towards?)\s+(?:the\s+)?(?:[\p{L}]+['’]s\s+)?(?:house|cabin|hut)\b/iu.test(clause)
+            && (!mark || mark === "house_living")) target = "door";
           // a Wolf running off with nowhere named scampers back to the van
           if (!target && isWolf(a) && verb === "run_to") target = "van";
           if (!target) target = startState.actors[a].mark === "clearing" ? "table" : "clearing";
@@ -563,9 +583,11 @@ export function parseParagraph(text: string, lang: Lang, startState: WorldState,
       if (sentenceSfx.length && !sfx) b.sfx = sentenceSfx[0];
       beats.push(b);
     }
+    if (pendingShot && beats[before]) { beats[before].shot = pendingShot; pendingShot = undefined; }
   }
 
   // --- 3. ≥ 2 beats per paragraph: a reaction from the other character ---
+  if (pendingShot && beats.length) beats[beats.length - 1].shot = pendingShot;
   if (beats.length === 0) beats.push(beat("masha", "look_at", { target: "bear" }));
   if (beats.length < 2) {
     const first = beats[0];
@@ -645,6 +667,7 @@ function reactionBeat(reactor: ActorId, first: Beat): Beat {
     return beat(reactor, "point_at", { target: first.actor, emotion: "curious" });
   }
   if (reactor === "bear") {
+    if (first.line && LOCO.includes(v)) return beat("bear", "look_at", { target: first.actor, emotion: "curious" });
     if (v === "fall_down" || v === "sneeze") return beat("bear", "surprised", { emote: "gasp" });
     if (["dance", "spin", "swing", "jump", "clap"].includes(v)) return beat("bear", "nod", { emotion: "happy", emote: "chuckle" });
     if (["take", "eat", "throw", "run_to", "chase"].includes(v)) return beat("bear", "facepalm", { emote: "sigh" });

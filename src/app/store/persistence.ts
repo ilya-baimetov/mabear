@@ -1,3 +1,4 @@
+import { localScriptPreview } from "../../shared/scriptPreview";
 import {
   FIXTURE_IDS,
   type DirectResponse,
@@ -17,9 +18,9 @@ export const LS = {
   lang: "mabear.lang",
   log: "mabear.log",
   cache: "mabear.cache",
-  episode: "mabear.episode",
+  episode: localScriptPreview ? "mabear.local-preview.episode" : "mabear.episode",
   volume: "mabear.volume",
-  captions: "mabear.captions",
+  captions: localScriptPreview ? "mabear.local-preview.captions" : "mabear.captions",
 } as const;
 
 const CACHE_MAX = 200;

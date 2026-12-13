@@ -16,6 +16,8 @@ export type ParagraphStatus = "draft" | "directing" | "ready" | "adjusted" | "er
 
 export interface ParagraphVersion {
   version: number;
+  /** A local plan edit belongs only to this exact script. */
+  planEdited?: boolean;
   text: string;
   lang: Lang;
   beatScript: BeatScript;
